@@ -2801,28 +2801,41 @@ function excitingHindi(d, ev){
           var past = [];
           try {
             var comm = (data && data.commentary) || [];
-            var cur = [], on = 1, runs = 0, wkts = 0;
+            var cur = [], on = 1, runs = 0, wkts = 0, ballCount = 0;
+            function extractLabel(line){
+              var l = String(line||'');
+              if (/\b(wide|wd)\b/i.test(l)) return 'wd';
+              if (/\b(no.?ball|nb)\b/i.test(l)) return 'nb';
+              if (/\b(wicket|out|c & b|lbw|bowled|caught|stumped)\b/i.test(l) && !/no.?ball/i.test(l)) return 'W';
+              if (/\b(four|4 runs|boundary)\b/i.test(l) && !/wide/i.test(l)) return '4';
+              if (/\b(six|6 runs)\b/i.test(l)) return '6';
+              var rm = l.match(/\b([0-3])\s*runs?\b/i) || l.match(/—\s*([0-3])\b/) || l.match(/\b([0-3])\b/);
+              if (rm) return rm[1];
+              if (/\bdot\b/i.test(l) || /\b0\b/.test(l)) return '0';
+              return '•';
+            }
             for (var i = 0; i < comm.length; i++) {
               var line = String(comm[i] || '');
-              var m = line.match(/^(\d+)\.(\d+)/);
-              if (m) {
-                var lab = '•';
-                if (/\b4\b/.test(line) && !/wide|no.?ball/i.test(line)) lab = '4';
-                else if (/\b6\b/.test(line)) lab = '6';
-                else if (/wicket|\bout\b/i.test(line)) lab = 'W';
-                else if (/wide/i.test(line)) lab = 'wd';
-                else if (/no.?ball/i.test(line)) lab = 'nb';
-                else if (/\b1\b/.test(line)) lab = '1';
-                else if (/\b2\b/.test(line)) lab = '2';
-                else if (/\b3\b/.test(line)) lab = '3';
-                else if (/dot|\b0\b/i.test(line)) lab = '0';
+              var oc = line.match(/over\s*(\d+)\s*complete|end of over\s*(\d+)|Inns\d+\s*Over\s*(\d+)/i);
+              if (oc || /over complete|end of over|ओवर पूरा/i.test(line)) {
+                if (cur.length) {
+                  var onum = oc ? (parseInt(oc[1]||oc[2]||oc[3],10) || on) : on;
+                  past.push({ over: onum, balls: cur.slice(), runs: runs, wickets: wkts });
+                  cur = []; runs = 0; wkts = 0; ballCount = 0; on = onum + 1;
+                }
+                continue;
+              }
+              var isBall = /(\d+)(st|nd|rd|th)\s*ball/i.test(line) || /^\d+\.\d+\b/.test(line) || /—\s*\d+\s*runs?/i.test(line) || /—\s*(FOUR|SIX|WIDE|NO BALL|WICKET)/i.test(line);
+              if (isBall) {
+                var lab = extractLabel(line);
                 cur.push(lab);
-                var r = parseInt(lab, 10) || 0;
-                runs += r;
+                ballCount++;
+                var r = parseInt(lab, 10);
+                if (!isNaN(r)) runs += r;
                 if (lab === 'W') wkts++;
-                if (m[2] === '5' || /over complete/i.test(line)) {
+                if (ballCount >= 6 && !/wide|no.?ball/i.test(line)) {
                   past.push({ over: on, balls: cur.slice(), runs: runs, wickets: wkts });
-                  cur = []; runs = 0; wkts = 0; on++;
+                  cur = []; runs = 0; wkts = 0; ballCount = 0; on++;
                 }
               }
             }
@@ -2831,12 +2844,23 @@ function excitingHindi(d, ev){
           var idx = Math.max(0, Math.min(overBrowse || 0, maxBack));
           var displayBalls = balls;
           var title = 'THIS OVER';
-          var sub = '';
+          var runsTxt = '';
+          var ballsTxt = '';
           if (idx > 0 && past[past.length - idx]) {
             var ov = past[past.length - idx];
             displayBalls = ov.balls || [];
             title = 'OVER ' + ov.over;
-            sub = ov.runs + '/' + ov.wickets;
+            runsTxt = (ov.runs || 0) + ' runs';
+            ballsTxt = (displayBalls.length || 0) + ' balls';
+          } else {
+            var cr = 0;
+            (balls || []).forEach(function(b){
+              var lab = typeof b === 'object' ? (b.label || '') : String(b == null ? '' : b);
+              var r = parseInt(lab, 10);
+              if (!isNaN(r)) cr += r;
+            });
+            runsTxt = cr + ' runs';
+            ballsTxt = (balls.length || 0) + ' balls';
           }
           return h('div', { className: 'sb-over-summary' },
             h('div', { className: 'sb-over-title', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
@@ -2844,17 +2868,17 @@ function excitingHindi(d, ev){
                 type: 'button',
                 disabled: idx >= maxBack,
                 onClick: function(){ setOverBrowse(function(v){ return Math.min(maxBack, (v||0)+1); }); },
-                style: { background: 'transparent', border: '1px solid rgba(255,255,255,.3)', color: '#fff', borderRadius: 8, width: 28, height: 28, cursor: idx >= maxBack ? 'default' : 'pointer', opacity: idx >= maxBack ? 0.4 : 1, fontWeight: 900 }
+                style: { background: 'transparent', border: '1px solid rgba(255,255,255,.3)', color: '#fff', borderRadius: 8, width: 32, height: 32, cursor: idx >= maxBack ? 'default' : 'pointer', opacity: idx >= maxBack ? 0.35 : 1, fontWeight: 900, fontSize: 18 }
               }, '‹'),
-              h('span', { style: { textAlign: 'center', flex: 1 } },
-                title,
-                sub ? h('span', { style: { display: 'block', fontSize: 10, opacity: 0.8, fontWeight: 700 } }, sub) : null
+              h('span', { style: { textAlign: 'center', flex: 1, lineHeight: 1.2 } },
+                h('div', { style: { fontSize: 11, fontWeight: 800, letterSpacing: '.06em' } }, title),
+                h('div', { style: { fontSize: 10, opacity: 0.85, fontWeight: 700, marginTop: 1 } }, ballsTxt + ' · ' + runsTxt)
               ),
               h('button', {
                 type: 'button',
                 disabled: idx <= 0,
                 onClick: function(){ setOverBrowse(function(v){ return Math.max(0, (v||0)-1); }); },
-                style: { background: 'transparent', border: '1px solid rgba(255,255,255,.3)', color: '#fff', borderRadius: 8, width: 28, height: 28, cursor: idx <= 0 ? 'default' : 'pointer', opacity: idx <= 0 ? 0.4 : 1, fontWeight: 900 }
+                style: { background: 'transparent', border: '1px solid rgba(255,255,255,.3)', color: '#fff', borderRadius: 8, width: 32, height: 32, cursor: idx <= 0 ? 'default' : 'pointer', opacity: idx <= 0 ? 0.35 : 1, fontWeight: 900, fontSize: 18 }
               }, '›')
             ),
             h('div', { className: 'chips' },
