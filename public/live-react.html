@@ -1898,6 +1898,7 @@ function excitingHindi(d, ev){
     var _tab=useState('commentary'),tab=_tab[0],setTab=_tab[1];
     var _w=useState(true),welcome=_w[0],setWelcome=_w[1];
     var _act=useState(false),showActivity=_act[0],setShowActivity=_act[1];
+    var _ob=useState(0),overBrowse=_ob[0],setOverBrowse=_ob[1]; // 0 = current, 1 = previous, etc.
     var _wn=useState(function(){ try{ return localStorage.getItem('react_viewer_name')||''; }catch(e){ return ''; } }),welcomeName=_wn[0],setWelcomeName=_wn[1];
     // Record meaningful live-page navigation in the same server-side viewer activity log.
     useEffect(function(){
@@ -2797,7 +2798,6 @@ function excitingHindi(d, ev){
         // Always-visible over summary below score
         (function(){
           var balls = (data && data.thisOver && data.thisOver.balls) || (data && data.currentOverBalls) || [];
-          if (!balls.length && !(data && data.commentary)) return null;
           var past = [];
           try {
             var comm = (data && data.commentary) || [];
@@ -2827,32 +2827,44 @@ function excitingHindi(d, ev){
               }
             }
           } catch (e) {}
+          var maxBack = past.length;
+          var idx = Math.max(0, Math.min(overBrowse || 0, maxBack));
+          var displayBalls = balls;
+          var title = 'THIS OVER';
+          var sub = '';
+          if (idx > 0 && past[past.length - idx]) {
+            var ov = past[past.length - idx];
+            displayBalls = ov.balls || [];
+            title = 'OVER ' + ov.over;
+            sub = ov.runs + '/' + ov.wickets;
+          }
           return h('div', { className: 'sb-over-summary' },
-            h('div', { className: 'sb-over-title' },
-              h('span', null, 'THIS OVER'),
-              past.length ? h('span', { style: { fontSize: 10, opacity: 0.8 } }, past.length + ' past') : null
+            h('div', { className: 'sb-over-title', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
+              h('button', {
+                type: 'button',
+                disabled: idx >= maxBack,
+                onClick: function(){ setOverBrowse(function(v){ return Math.min(maxBack, (v||0)+1); }); },
+                style: { background: 'transparent', border: '1px solid rgba(255,255,255,.3)', color: '#fff', borderRadius: 8, width: 28, height: 28, cursor: idx >= maxBack ? 'default' : 'pointer', opacity: idx >= maxBack ? 0.4 : 1, fontWeight: 900 }
+              }, '‹'),
+              h('span', { style: { textAlign: 'center', flex: 1 } },
+                title,
+                sub ? h('span', { style: { display: 'block', fontSize: 10, opacity: 0.8, fontWeight: 700 } }, sub) : null
+              ),
+              h('button', {
+                type: 'button',
+                disabled: idx <= 0,
+                onClick: function(){ setOverBrowse(function(v){ return Math.max(0, (v||0)-1); }); },
+                style: { background: 'transparent', border: '1px solid rgba(255,255,255,.3)', color: '#fff', borderRadius: 8, width: 28, height: 28, cursor: idx <= 0 ? 'default' : 'pointer', opacity: idx <= 0 ? 0.4 : 1, fontWeight: 900 }
+              }, '›')
             ),
             h('div', { className: 'chips' },
-              (balls || []).map(function(b, i) {
+              (displayBalls || []).map(function(b, i) {
                 var lab = typeof b === 'object' ? (b.label || '') : String(b == null ? '' : b);
-                var isLast = i === balls.length - 1;
+                var isLast = idx === 0 && i === displayBalls.length - 1;
                 return h('span', { key: i, className: chipClass(lab) + (isLast ? ' rolling' : '') }, lab || '•');
               }),
-              !(balls && balls.length) ? h('span', { className: 'muted', style: { fontSize: 11 } }, 'No balls yet') : null
-            ),
-            past.length ? h('div', { className: 'past-overs' },
-              past.slice().reverse().map(function(ov, oi) {
-                return h('div', { key: oi, className: 'past-over-row' },
-                  h('span', { style: { fontWeight: 800, minWidth: 48 } }, 'Ov ' + ov.over),
-                  h('span', null, ov.runs + '/' + ov.wickets),
-                  h('div', { className: 'chips', style: { margin: 0 } },
-                    (ov.balls || []).map(function(bb, bi) {
-                      return h('span', { key: bi, className: 'chip ' + (bb === '4' || bb === '6' ? 'c4' : bb === 'W' ? 'cw' : 'c1'), style: { minWidth: 22, height: 22, fontSize: 10 } }, bb);
-                    })
-                  )
-                );
-              })
-            ) : null
+              !(displayBalls && displayBalls.length) ? h('span', { className: 'muted', style: { fontSize: 11 } }, 'No balls yet') : null
+            )
           );
         })(),
         h('div',{className:'anim-slot','aria-hidden':true}),
@@ -3472,13 +3484,25 @@ function excitingHindi(d, ev){
               onClick:function(){ setShowActivity(!showActivity); }
             }, showActivity ? 'Hide activity' : 'Activity')
           ),
-          showActivity?h('div',{style:{marginBottom:12,padding:10,borderRadius:12,background:'rgba(15,23,42,.45)',fontSize:12,lineHeight:1.5}},
+          showActivity?h('div',{style:{marginBottom:12,padding:10,borderRadius:12,background:'rgba(15,23,42,.45)',fontSize:12,lineHeight:1.45,maxHeight:320,overflowY:'auto'}},
+            h('div',{style:{fontWeight:800,marginBottom:8,color:'#cbd5e1'}},'In / Out log & tabs'),
             (viewerRows||[]).slice(0,40).map(function(v,i){
-              return h('div',{key:i,style:{padding:'6px 0',borderBottom:'1px solid rgba(148,163,184,.15)'}},
-                h('b',null,v.name||('Fan-'+(i+1))),' · ',
-                (v.online===true||v.status==='online')?'🟢 online':'⚫ offline',' · ',
-                v.activity||v.lastAction||'visit',' · ',
-                v.lastSeen? new Date(v.lastSeen).toLocaleString(): (v.joinedAt?new Date(v.joinedAt).toLocaleString():'')
+              var online = (v.online===true||v.status==='online');
+              var tabs = v.tabs || v.visitedTabs || (v.tab ? [v.tab] : []);
+              if (!Array.isArray(tabs)) tabs = String(tabs||'').split(',').filter(Boolean);
+              return h('div',{key:i,style:{padding:'8px 0',borderBottom:'1px solid rgba(148,163,184,.15)'}},
+                h('div',null,
+                  h('b',null,v.name||('Fan-'+(i+1))),
+                  ' · ',
+                  online ? h('span',{style:{color:'#22c55e',fontWeight:800}},'Online') : h('span',{style:{color:'#94a3b8'}},'Offline')
+                ),
+                h('div',{style:{marginTop:2,color:'#e2e8f0'}},
+                  'In: ', (v.joinedAt||v.firstSeen)?new Date(v.joinedAt||v.firstSeen).toLocaleString():'-',
+                  ' · Out: ', online?'-':((v.leftAt||v.lastSeen)?new Date(v.leftAt||v.lastSeen).toLocaleString():'-')
+                ),
+                tabs.length ? h('div',{style:{marginTop:3,color:'#a5b4fc',fontSize:11}},
+                  'Tabs: ', tabs.join(' → ')
+                ) : null
               );
             })
           ):null,
