@@ -630,6 +630,49 @@ body.theme-light .comm-sticky,body.theme-iccpro .comm-sticky{background:linear-g
 .over-browser .mini-chip { min-width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:10px; font-weight:900; color:#fff; background:#475569; }
 .over-browser .mini-chip.c4,.over-browser .mini-chip.c6 { background:#16a34a; }
 .over-browser .mini-chip.cw { background:#e11d48; }
+
+.sb-over-summary {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: rgba(0,0,0,.35);
+  border-radius: 12px;
+  position: relative;
+  z-index: 2;
+}
+.sb-over-summary .sb-over-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sb-over-summary .chips { justify-content: center; }
+.sb-over-summary .past-overs {
+  margin-top: 8px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.sb-over-summary .past-over-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.viewers-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.viewers-table-wrap table { min-width: 520px; }
+@media (max-width: 480px) {
+  .viewers-table-wrap table th:nth-child(3),
+  .viewers-table-wrap table td:nth-child(3),
+  .viewers-table-wrap table th:nth-child(4),
+  .viewers-table-wrap table td:nth-child(4) { display: none; }
+  .viewers-table-wrap table { min-width: 0; }
+}
 </style>
 </head>
 <body class="theme-dark">
@@ -2751,6 +2794,67 @@ function excitingHindi(d, ev){
           h('span',null,'CRR ',h('b',null,data&&data.crr!=null?Number(data.crr).toFixed(2):'-')),
           h('span',null,'NRR ',h('b',null,(function(){ var n=computeNrr(data,dual); return n!=null?Number(n).toFixed(2):'-'; })()))
         ),
+        // Always-visible over summary below score
+        (function(){
+          var balls = (data && data.thisOver && data.thisOver.balls) || (data && data.currentOverBalls) || [];
+          if (!balls.length && !(data && data.commentary)) return null;
+          var past = [];
+          try {
+            var comm = (data && data.commentary) || [];
+            var cur = [], on = 1, runs = 0, wkts = 0;
+            for (var i = 0; i < comm.length; i++) {
+              var line = String(comm[i] || '');
+              var m = line.match(/^(\d+)\.(\d+)/);
+              if (m) {
+                var lab = '•';
+                if (/\b4\b/.test(line) && !/wide|no.?ball/i.test(line)) lab = '4';
+                else if (/\b6\b/.test(line)) lab = '6';
+                else if (/wicket|\bout\b/i.test(line)) lab = 'W';
+                else if (/wide/i.test(line)) lab = 'wd';
+                else if (/no.?ball/i.test(line)) lab = 'nb';
+                else if (/\b1\b/.test(line)) lab = '1';
+                else if (/\b2\b/.test(line)) lab = '2';
+                else if (/\b3\b/.test(line)) lab = '3';
+                else if (/dot|\b0\b/i.test(line)) lab = '0';
+                cur.push(lab);
+                var r = parseInt(lab, 10) || 0;
+                runs += r;
+                if (lab === 'W') wkts++;
+                if (m[2] === '5' || /over complete/i.test(line)) {
+                  past.push({ over: on, balls: cur.slice(), runs: runs, wickets: wkts });
+                  cur = []; runs = 0; wkts = 0; on++;
+                }
+              }
+            }
+          } catch (e) {}
+          return h('div', { className: 'sb-over-summary' },
+            h('div', { className: 'sb-over-title' },
+              h('span', null, 'THIS OVER'),
+              past.length ? h('span', { style: { fontSize: 10, opacity: 0.8 } }, past.length + ' past') : null
+            ),
+            h('div', { className: 'chips' },
+              (balls || []).map(function(b, i) {
+                var lab = typeof b === 'object' ? (b.label || '') : String(b == null ? '' : b);
+                var isLast = i === balls.length - 1;
+                return h('span', { key: i, className: chipClass(lab) + (isLast ? ' rolling' : '') }, lab || '•');
+              }),
+              !(balls && balls.length) ? h('span', { className: 'muted', style: { fontSize: 11 } }, 'No balls yet') : null
+            ),
+            past.length ? h('div', { className: 'past-overs' },
+              past.slice().reverse().map(function(ov, oi) {
+                return h('div', { key: oi, className: 'past-over-row' },
+                  h('span', { style: { fontWeight: 800, minWidth: 48 } }, 'Ov ' + ov.over),
+                  h('span', null, ov.runs + '/' + ov.wickets),
+                  h('div', { className: 'chips', style: { margin: 0 } },
+                    (ov.balls || []).map(function(bb, bi) {
+                      return h('span', { key: bi, className: 'chip ' + (bb === '4' || bb === '6' ? 'c4' : bb === 'W' ? 'cw' : 'c1'), style: { minWidth: 22, height: 22, fontSize: 10 } }, bb);
+                    })
+                  )
+                );
+              })
+            ) : null
+          );
+        })(),
         h('div',{className:'anim-slot','aria-hidden':true}),
         
 
@@ -3378,7 +3482,7 @@ function excitingHindi(d, ev){
               );
             })
           ):null,
-          h('table',null,
+          h('div',{className:'viewers-table-wrap'},h('table',null,
             h('thead',null,h('tr',null,h('th',null,'Name'),h('th',null,'Status'),h('th',null,'Log in'),h('th',null,'Out'),h('th',null,'Activity'))),
             h('tbody',null,
               viewerRows.map(function(v,i){
@@ -3411,7 +3515,7 @@ function excitingHindi(d, ev){
                 );
               })
             )
-          )
+          ))
         ):null
       ),
 
