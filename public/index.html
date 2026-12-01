@@ -2609,10 +2609,15 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 <div id="cup-sub-teams" class="space-y-3">
                     <h3 class="text-sm font-black theme-text uppercase tracking-wider">Create Team</h3>
                     <p class="text-[10px] theme-muted">1) Enter team name → Add team · 2) Open Edit Players to add/edit the squad list</p>
-                    <div class="flex gap-2">
+                    <div class="flex gap-2 items-center">
                         <input type="text" id="cup-new-team" placeholder="Team name first" class="flex-1 border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onkeydown="if(event.key==='Enter'){event.preventDefault();try{cupAddTeam()}catch(e){}}">
+                        <label class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs cursor-pointer border border-slate-300 whitespace-nowrap">
+                            📷 Logo
+                            <input type="file" id="cup-new-team-image" accept="image/*" class="hidden" onchange="try{previewTeamImage(this)}catch(e){}">
+                        </label>
                         <button type="button" onclick="try{(window.cupAddTeam||cupAddTeam)()}catch(e){console.log(e)}" class="px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-sm">+ Add team</button>
                     </div>
+                    <div id="cup-team-image-preview" class="text-xs theme-muted mt-1 hidden"></div>
                     <input type="hidden" id="cup-new-players" value="">
                     <div id="cup-new-players-list" class="hidden"></div>
                     <div id="cup-teams-list" class="space-y-2 max-h-72 overflow-y-auto">
@@ -4267,7 +4272,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 mutated = true;
                 return { name: t, players: [], logo: generateTeamLogo(t) };
             }
-            var o = { name: t.name || 'Team', players: Array.isArray(t.players) ? t.players : [], logo: t.logo || null };
+            var o = { name: t.name || 'Team', players: Array.isArray(t.players) ? t.players : [], logo: t.logo || null, image: t.image || null };
             if (!o.logo) { o.logo = generateTeamLogo(o.name); mutated = true; }
             return o;
         });
@@ -4578,9 +4583,17 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
         }
         return null;
     }
+    function teamLogoHtml(t, size) {
+        size = size || 20;
+        if (t && t.image) {
+            return '<img src="' + t.image + '" style="width:' + size + 'px;height:' + size + 'px;object-fit:contain;border-radius:4px;vertical-align:middle;background:#f1f5f9;" alt="logo">';
+        }
+        ensureTeamLogo(t);
+        return teamLogoSvg(t ? t.logo : null, size);
+    }
     function logoHtmlForTeamName(name, size) {
         var t = findCupTeam(name);
-        if (t) { ensureTeamLogo(t); return teamLogoSvg(t.logo, size || 20); }
+        if (t) return teamLogoHtml(t, size || 20);
         return teamLogoSvg(generateTeamLogo(name || '?'), size || 20);
     }
     
@@ -4820,7 +4833,31 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
             }
         } catch(e) {}
     }
-    function cupAddTeam() {
+    function previewTeamImage(input) {
+        var preview = document.getElementById('cup-team-image-preview');
+        if (!input.files || !input.files[0]) {
+            if (preview) preview.classList.add('hidden');
+            window.__pendingTeamImage = null;
+            return;
+        }
+        var file = input.files[0];
+        if (file.size > 150000) {
+            alert('Image too large. Please use an image under 150KB for best performance.');
+            input.value = '';
+            return;
+        }
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            window.__pendingTeamImage = e.target.result;
+            if (preview) {
+                preview.innerHTML = '<img src="' + e.target.result + '" style="width:28px;height:28px;object-fit:contain;border-radius:4px;vertical-align:middle;margin-right:6px;"> Ready to add with logo';
+                preview.classList.remove('hidden');
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+        function cupAddTeam() {
         var input = document.getElementById('cup-new-team');
         var name = (input && input.value) ? input.value.trim() : '';
         if (!name) { showModal({ title: 'Team Name', message: 'Enter a team name.', icon: 'ℹ️' }); return; }
@@ -4832,7 +4869,12 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
             for (var i = 1; i <= 11; i++) players.push('');
         }
         if (players.length > 20) players = players.slice(0, 20);
-        cupTeams.push({ name: name, players: players, logo: generateTeamLogo(name, usedLogoColors()) });
+        var imgInput = document.getElementById('cup-new-team-image');
+        var imageData = window.__pendingTeamImage || null;
+        cupTeams.push({ name: name, players: players, logo: generateTeamLogo(name, usedLogoColors()), image: imageData });
+        window.__pendingTeamImage = null;
+        if (imgInput) imgInput.value = '';
+        var prev = document.getElementById('cup-team-image-preview'); if (prev) prev.classList.add('hidden');
         saveCupTeams();
         if (input) input.value = '';
         var pIn = document.getElementById('cup-new-players'); if (pIn) pIn.value = '';
@@ -5029,7 +5071,7 @@ function cupRenameTeam(idx) {
                     return '<div class="theme-card border theme-border rounded-lg px-3 py-2 space-y-1" style="border-left:4px solid ' + colorDot + '">' +
                         '<div class="flex items-center justify-between gap-2">' +
                         '<span class="flex items-center gap-2 min-w-0">' +
-                        '<span class="flex-shrink-0 w-7 h-7">' + teamLogoSvg(t.logo, 28) + '</span>' +
+                        '<span class="flex-shrink-0 w-7 h-7">' + teamLogoHtml(t, 28) + '</span>' +
                         '<span class="text-sm font-bold theme-text truncate">' + t.name + '</span></span>' +
                         '<span class="text-[10px] theme-muted font-bold flex-shrink-0">' + n + ' players</span></div>' +
                         '<p class="text-[11px] theme-muted leading-snug">' + (preview || 'No players') + '</p>' +
@@ -7713,6 +7755,8 @@ function placeBoundaryAnimationOnStriker(toast){
             resultText: matchEnded ? statusText : '',
             statusText: statusText,
             strikerName: st ? st.name : '',
+            teamAImage: (function(){ try { var t=findCupTeam((teamConfig.A&&teamConfig.A.name)||''); return (t && t.image) || ''; } catch(e){ return ''; } })(),
+            teamBImage: (function(){ try { var t=findCupTeam((teamConfig.B&&teamConfig.B.name)||''); return (t && t.image) || ''; } catch(e){ return ''; } })(),
             strikerRuns: st ? (st.runs|0) : 0,
             strikerBalls: st ? (st.balls|0) : 0,
             strikerDots: st ? (st.dots|0) : 0,
