@@ -2742,7 +2742,7 @@ function excitingHindi(d, ev){
         ):(h('div',{className:'score-grid'+(scoreGlow==='runs'?' score-glow-runs':scoreGlow==='wkt'?' score-glow-wkt':'')},
           h('div',{className:'side side-left'},
             h('div',{className:'tname'+(celebSide==='A'?' team-celebrate sky-shot':'')},
-              h('img',{className:dual.aBat&&!ended?'wave':'',src:FLAG_URL[flags.a]||FLAG_URL.in,alt:''}),
+              h('img',{className:dual.aBat&&!ended?'wave':'',src:(data.teamAImage||FLAG_URL[flags.a]||FLAG_URL.in),alt:'',style:data.teamAImage?{width:'24px',height:'24px',objectFit:'contain',borderRadius:'4px'}:undefined}),
               h('span',null,dual.nameA)
             ),
             (overCard&&Date.now()<(overCard.until||0))?h('div',{
@@ -2773,7 +2773,7 @@ function excitingHindi(d, ev){
           h('div',{className:'side side-right'},
             h('div',{className:'tname'+(celebSide==='B'?' team-celebrate sky-shot-out':'')},
               h('span',null,dual.nameB),
-              h('img',{className:dual.bBat&&!ended?'wave':'',src:FLAG_URL[flags.b]||FLAG_URL.au,alt:''})
+              h('img',{className:dual.bBat&&!ended?'wave':'',src:(data.teamBImage||FLAG_URL[flags.b]||FLAG_URL.au),alt:'',style:data.teamBImage?{width:'24px',height:'24px',objectFit:'contain',borderRadius:'4px'}:undefined})
             ),
             (overCard&&Date.now()<(overCard.until||0))?h('div',{
               className:'sb-players'+(((overCard.b||[]).length>3)?' sp-overflow':''),
