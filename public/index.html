@@ -2628,11 +2628,11 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 <h3 class="text-sm font-black theme-text uppercase tracking-wider">Create Match</h3>
                 <div>
                     <label class="text-xs theme-muted font-semibold block mb-1">Match Name</label>
-                    <input type="text" id="cup-match-name" placeholder="e.g. IPL, FPL, Local Cup" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="try{updateMatchDescHeader();}catch(e){}" />
+                    <input type="text" id="cup-match-name" placeholder="e.g. IPL, FPL, Local Cup" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="try{updateMatchDescHeader(); saveCupMatchForm();}catch(e){}" />
                 </div>
                 <div>
                     <label class="text-xs theme-muted font-semibold block mb-1">Match Type</label>
-                    <select id="cup-match-type" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="try{updateMatchDescHeader();}catch(e){}">
+                    <select id="cup-match-type" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="try{updateMatchDescHeader(); saveCupMatchForm();}catch(e){}">
                         <option value="normal">Group Match</option>
                         <option value="knockout">Knockout</option>
                         <option value="quarter">Quarterfinal</option>
@@ -2643,11 +2643,11 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="text-xs theme-muted font-semibold block mb-1">Team A</label>
-                        <select id="cup-team-a" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="var n=document.getElementById('cup-cfg-teamA-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{localStorage.setItem('cup_match_teamA',this.value);}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
+                        <select id="cup-team-a" style="font-size:13px" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" style="min-width:0;overflow:hidden;text-overflow:ellipsis" onchange="var n=document.getElementById('cup-cfg-teamA-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{localStorage.setItem('cup_match_teamA',this.value);}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
                     </div>
                     <div>
                         <label class="text-xs theme-muted font-semibold block mb-1">Team B</label>
-                        <select id="cup-team-b" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="var n=document.getElementById('cup-cfg-teamB-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{localStorage.setItem('cup_match_teamB',this.value);}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
+                        <select id="cup-team-b" style="font-size:13px" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="var n=document.getElementById('cup-cfg-teamB-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{localStorage.setItem('cup_match_teamB',this.value);}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
                     </div>
                 </div>
                 <!-- Squads managed under Teams only — not on Create Match -->
@@ -5090,6 +5090,55 @@ function cupEditTeamImage(idx) {
         }, 100);
     }
 
+
+    // Sticky Create Match form — never overwrite user entries
+    function saveCupMatchForm() {
+        try {
+            var fields = {
+                matchName: (document.getElementById('cup-match-name')||{}).value || '',
+                matchType: (document.getElementById('cup-match-type')||{}).value || '',
+                maxOvers: (document.getElementById('cup-max-overs')||{}).value || '',
+                superOvers: (document.getElementById('cup-super-overs')||{}).value || '',
+                teamA: (document.getElementById('cup-team-a')||{}).value || '',
+                teamB: (document.getElementById('cup-team-b')||{}).value || '',
+                umpires: (document.getElementById('cup-umpires')||{}).value || '',
+                commentators: (document.getElementById('cup-commentators')||{}).value || '',
+                venue: (document.getElementById('cup-venue')||{}).value || ''
+            };
+            localStorage.setItem('cup_match_form_v1', JSON.stringify(fields));
+        } catch(e){}
+    }
+    function restoreCupMatchForm() {
+        try {
+            var raw = localStorage.getItem('cup_match_form_v1');
+            if (!raw) return;
+            var f = JSON.parse(raw);
+            var set = function(id, val) {
+                var el = document.getElementById(id);
+                if (el && val != null && String(val) !== '') el.value = val;
+            };
+            set('cup-match-name', f.matchName);
+            set('cup-match-type', f.matchType);
+            set('cup-max-overs', f.maxOvers);
+            set('cup-super-overs', f.superOvers);
+            set('cup-umpires', f.umpires);
+            set('cup-commentators', f.commentators);
+            set('cup-venue', f.venue);
+            // teams restored separately after options are built
+            if (f.teamA) localStorage.setItem('cup_match_teamA', f.teamA);
+            if (f.teamB) localStorage.setItem('cup_match_teamB', f.teamB);
+        } catch(e){}
+    }
+    // Auto-save on any change in Create Match
+    document.addEventListener('change', function(e) {
+        var id = e.target && e.target.id;
+        if (id && id.indexOf('cup-') === 0) saveCupMatchForm();
+    });
+    document.addEventListener('input', function(e) {
+        var id = e.target && e.target.id;
+        if (id && (id === 'cup-match-name' || id === 'cup-umpires' || id === 'cup-commentators' || id === 'cup-venue')) saveCupMatchForm();
+    });
+
     function renderCupUI() {
         try { fillFixtureTeamSelects(); } catch(eF) {}
         var list = document.getElementById('cup-teams-list');
@@ -5137,6 +5186,16 @@ function cupEditTeamImage(idx) {
           if (selA && selA.value) localStorage.setItem('cup_match_teamA', selA.value);
           if (selB && selB.value) localStorage.setItem('cup_match_teamB', selB.value);
         } catch(e){}
+        try { restoreCupMatchForm(); } catch(eR){}
+        // re-apply team sticky after restore
+        try {
+          var sa = document.getElementById('cup-team-a');
+          var sb = document.getElementById('cup-team-b');
+          var ta = localStorage.getItem('cup_match_teamA') || '';
+          var tb = localStorage.getItem('cup_match_teamB') || '';
+          if (sa && ta && Array.prototype.some.call(sa.options, function(o){ return o.value===ta; })) sa.value = ta;
+          if (sb && tb && Array.prototype.some.call(sb.options, function(o){ return o.value===tb; })) sb.value = tb;
+        } catch(eT){}
         // Wire select change to load rosters (overwrite inline if needed)
         if (selA) selA.onchange = function() {
             var n = document.getElementById('cup-cfg-teamA-name'); if (n) n.value = this.value;
@@ -15045,7 +15104,7 @@ function printHistoryMatch(){
 
 
 
-    setInterval(function(){ try{ if(document.hidden) return; updateScoreboardInnerScores(); }catch(e){} }, 1000);
+    setInterval(function(){ try{ if(document.hidden) return; updateScoreboardInnerScores(); }catch(e){} }, 2500);
     setTimeout(updateScoreboardInnerScores, 100);
     // Soft live-refresh Quick Info (skips redraw if data+tab unchanged — prevents tab jump)
     setInterval(function(){
@@ -18726,7 +18785,7 @@ body:not(.scoring-active) #page-scoring:not(.hidden) + * #scoring-controls-panel
       }
     } catch(e){}
   }
-  setInterval(ensurePad, 800);
+  setInterval(ensurePad, 2000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensurePad);
   else ensurePad();
   setTimeout(ensurePad, 300);
