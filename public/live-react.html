@@ -1655,7 +1655,7 @@ function excitingHindi(d, ev){
               apply(msg);
             }catch(e){}
           };
-          ws.onclose=function(){ try{ schedulePoll(); }catch(eSC){} setConnected(false);setTimeout(connect,Math.min(15000,800+retry++*700));};
+          ws.onclose=function(){ try{ schedulePoll(); }catch(eSC){} setConnected(false);setTimeout(connect,Math.min(5000,400+retry++*400));};
         }catch(e){}
       }
       connect();
@@ -1671,7 +1671,7 @@ function excitingHindi(d, ev){
         try{ if(pollTimer) clearInterval(pollTimer); }catch(e){}
         var wsOk = !!(wsRef.current && wsRef.current.readyState===1);
         // Push-first with safety net: rare HTTP even when WS up (recovers empty/missed pushes)
-        pollTimer=setInterval(poll, wsOk ? 30000 : 8000);
+        pollTimer=setInterval(poll, wsOk ? 15000 : 2000);
       }
       schedulePoll();
       // Always bootstrap once so first paint is never blank
