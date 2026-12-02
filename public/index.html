@@ -2643,11 +2643,11 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="text-xs theme-muted font-semibold block mb-1">Team A</label>
-                        <select id="cup-team-a" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="var n=document.getElementById('cup-cfg-teamA-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
+                        <select id="cup-team-a" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="var n=document.getElementById('cup-cfg-teamA-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{localStorage.setItem('cup_match_teamA',this.value);}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
                     </div>
                     <div>
                         <label class="text-xs theme-muted font-semibold block mb-1">Team B</label>
-                        <select id="cup-team-b" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="var n=document.getElementById('cup-cfg-teamB-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
+                        <select id="cup-team-b" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="var n=document.getElementById('cup-cfg-teamB-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{localStorage.setItem('cup_match_teamB',this.value);}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
                     </div>
                 </div>
                 <!-- Squads managed under Teams only — not on Create Match -->
@@ -5123,16 +5123,20 @@ function cupEditTeamImage(idx) {
         var names = cupTeamNames();
         var opts = names.map(function(t){ return '<option value="' + t.replace(/"/g,'&quot;') + '">' + t + '</option>'; }).join('');
         if (selA) {
-            var prevA = selA.value;
+            var prevA = selA.value || (function(){ try{ return localStorage.getItem('cup_match_teamA')||''; }catch(e){ return ''; } })();
             selA.innerHTML = opts || '<option value="">—</option>';
             if (prevA && names.indexOf(prevA) !== -1) selA.value = prevA;
         }
         if (selB) {
-            var prevB = selB.value;
+            var prevB = selB.value || (function(){ try{ return localStorage.getItem('cup_match_teamB')||''; }catch(e){ return ''; } })();
             selB.innerHTML = opts || '<option value="">—</option>';
             if (prevB && names.indexOf(prevB) !== -1) selB.value = prevB;
-            else if (names.length > 1) selB.selectedIndex = Math.min(1, names.length - 1);
+            // never force a different team
         }
+        try {
+          if (selA && selA.value) localStorage.setItem('cup_match_teamA', selA.value);
+          if (selB && selB.value) localStorage.setItem('cup_match_teamB', selB.value);
+        } catch(e){}
         // Wire select change to load rosters (overwrite inline if needed)
         if (selA) selA.onchange = function() {
             var n = document.getElementById('cup-cfg-teamA-name'); if (n) n.value = this.value;
@@ -5262,6 +5266,7 @@ function cupEditTeamImage(idx) {
             // Always prefer explicit team names (from Start Match) so rosters never cross-wire
             var aName = forceTeamA || (document.getElementById('cup-team-a') || {}).value || teamConfig.A.name;
             var bName = forceTeamB || (document.getElementById('cup-team-b') || {}).value || teamConfig.B.name;
+            try{ if(aName) localStorage.setItem('cup_match_teamA', aName); if(bName) localStorage.setItem('cup_match_teamB', bName); }catch(e){}
             var tA = findCupTeam(aName);
             var tB = findCupTeam(bName);
             // Cup roster is source of truth — never fall back to previous scoreboard names
