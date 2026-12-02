@@ -2669,6 +2669,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                     <input type="text" id="cup-venue" placeholder="e.g. Lords, Wankhede, Local ground" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm">
                 </div>
                 <button onclick="try{(window.cupStartMatch||cupStartMatch)()}catch(e){console.log(e)}" id="cup-start-match-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-xl text-sm uppercase tracking-wider shadow">▶ Start Match</button>
+<button type="button" onclick="try{localStorage.removeItem('cup_match_form_v1');localStorage.removeItem('cup_match_teamA');localStorage.removeItem('cup_match_teamB');var ids=['cup-match-name','cup-super-overs','cup-umpires','cup-commentators','cup-venue'];ids.forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});}catch(e){}" class="w-full mt-2 bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 rounded-xl text-xs uppercase tracking-wider">Clear Form</button>
                 </div><!-- /cup-sub-create -->
 
                 <!-- Tournament schedule -->
@@ -5113,18 +5114,27 @@ function cupEditTeamImage(idx) {
             var raw = localStorage.getItem('cup_match_form_v1');
             if (!raw) return;
             var f = JSON.parse(raw);
+            // Detect corrupted save: team name leaked into non-team fields
+            var teamNames = [f.teamA, f.teamB].filter(Boolean).map(function(s){ return String(s).trim().toLowerCase(); });
+            function isTeamName(v){ v=String(v||'').trim().toLowerCase(); return v && teamNames.indexOf(v)>=0; }
+            var bad = isTeamName(f.matchName) || isTeamName(f.superOvers) || isTeamName(f.umpires) || isTeamName(f.commentators) || isTeamName(f.venue);
+            if (bad) {
+                // Clear corrupted form data so it doesn't keep filling
+                try { localStorage.removeItem('cup_match_form_v1'); } catch(e){}
+                return;
+            }
             var set = function(id, val) {
                 var el = document.getElementById(id);
                 if (el && val != null && String(val) !== '') el.value = val;
             };
-            set('cup-match-name', f.matchName);
-            set('cup-match-type', f.matchType);
-            set('cup-max-overs', f.maxOvers);
-            set('cup-super-overs', f.superOvers);
-            set('cup-umpires', f.umpires);
-            set('cup-commentators', f.commentators);
-            set('cup-venue', f.venue);
-            // teams restored separately after options are built
+            // Only restore sensible values
+            if (f.matchName && !isTeamName(f.matchName)) set('cup-match-name', f.matchName);
+            if (f.matchType) set('cup-match-type', f.matchType);
+            if (f.maxOvers && /^\d+$/.test(String(f.maxOvers))) set('cup-max-overs', f.maxOvers);
+            if (f.superOvers && !isTeamName(f.superOvers) && /^[0-9.,\s]*$/.test(String(f.superOvers))) set('cup-super-overs', f.superOvers);
+            if (f.umpires && !isTeamName(f.umpires)) set('cup-umpires', f.umpires);
+            if (f.commentators && !isTeamName(f.commentators)) set('cup-commentators', f.commentators);
+            if (f.venue && !isTeamName(f.venue)) set('cup-venue', f.venue);
             if (f.teamA) localStorage.setItem('cup_match_teamA', f.teamA);
             if (f.teamB) localStorage.setItem('cup_match_teamB', f.teamB);
         } catch(e){}
