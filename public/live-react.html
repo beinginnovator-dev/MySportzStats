@@ -92,6 +92,11 @@ body.theme-light .broadcast{background:linear-gradient(180deg,rgba(11,30,75,.93)
 .tname img{width:28px;height:28px;object-fit:contain;border-radius:4px;flex-shrink:0;display:block;background:rgba(255,255,255,.08)}
 .tname span{overflow:hidden;text-overflow:clip;white-space:normal;word-break:break-word;min-width:0;max-width:100%;line-height:1.15;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .side-left .tname,.side-right .tname{justify-content:flex-start;flex-direction:column}
+
+body.logo-beside .tname{flex-direction:row !important;align-items:center;gap:6px;min-height:24px}
+body.logo-beside .tname img{width:22px;height:22px}
+body.logo-beside .tname span{text-align:left;-webkit-line-clamp:1}
+.side-right body.logo-beside .tname{flex-direction:row-reverse !important}
 .tname img.wave{animation:flagWave 1.2s ease-in-out infinite;transform-origin:center center}
 @keyframes flagWave{0%{transform:translateX(-2px) rotate(-4deg)}50%{transform:translateX(2px) rotate(4deg)}100%{transform:translateX(-2px) rotate(-4deg)}}
 .score-num{font-size:26px;font-weight:900;line-height:1.05;margin:4px 0 0;color:#fff}
@@ -1549,6 +1554,9 @@ function excitingHindi(d, ev){
     return h.result||h.matchResult||h.summary||h.winnerText||'-';
   }
 
+  
+  try{ if(localStorage.getItem('viewer_logo_pos')==='beside') document.body.classList.add('logo-beside'); }catch(e){}
+
   function useLiveMatch(){
     var _d=useState(null),data=_d[0],setData=_d[1];
     var _v=useState([]),viewers=_v[0],setViewers=_v[1];
@@ -1566,14 +1574,14 @@ function excitingHindi(d, ev){
       var sig=[d.runs,d.wickets,d.balls,d.overs,d.innings,d.ts,d.strikerName,d.bowlerName,d.matchEnded,chip,d.sponsors&&d.sponsors.anim,d.floatAd&&d.floatAd.scoreboardBg].join('|');
       // allow forced apply after idle wake
       var force = !!(window.__forceLiveApply);
-      if(!force && sig===lastSig.current)return;
+      if(!force && sig===lastSig.current && !(d.runs!=null && Number(d.runs)!==Number((window.__lastRuns)||0))) return; window.__lastRuns=d.runs;
       window.__forceLiveApply=false;
       lastSig.current=sig;
       setData(function(prev){
         if(!prev || typeof prev!=='object') return d;
         // Reject clearly older payloads (stops score oscillating between prev/current ball)
         var pts=Number(prev.ts)||0, dts=Number(d.ts)||0;
-        if(pts && dts && dts + 50 < pts && !force) return prev;
+        if(pts && dts && dts + 200 < pts && !force) return prev;
         var pr=Number(prev.runs), pw=Number(prev.wickets), pb=Number(prev.balls);
         var nr=d.runs!=null?Number(d.runs):pr, nw=d.wickets!=null?Number(d.wickets):pw, nb=d.balls!=null?Number(d.balls):pb;
         var pi=Number(prev.innings)||1, ni=d.innings!=null?Number(d.innings):pi;
@@ -2517,7 +2525,7 @@ function excitingHindi(d, ev){
 
       h('div',{className:'broadcast'},
         h('div',{className:'bar'},
-          h('span',{className:'live-pill'},h('i'),'LIVE · '+((function(){ try{ var src=viewers||[]; var n=0; for(var i=0;i<src.length;i++){ var v=src[i]; if(!v) continue; if(v.online===true||v.status==='online'||v.online===1||v.active) n++; else if(v.name||v.uid||v.id) n++; } if(n>0) return n; if(Array.isArray(src) && src.length) return src.length; if(data&&(data.viewersOnline|0)>0) return data.viewersOnline|0; if(data&&(data.watching|0)>0) return data.watching|0; if(data&&(data.viewerCount|0)>0) return data.viewerCount|0; if(data&&Array.isArray(data.viewers)) return data.viewers.length; return 0; }catch(e){ return 0; } })())),
+          h('span',{className:'live-pill'},h('i'),'LIVE · '+((function(){ try{ var src=viewers||[]; var n=0; for(var i=0;i<src.length;i++){ var v=src[i]; if(v && (v.online===true || v.status==='online' || v.online===1)) n++; } if(n>0) return n; if(data&&(data.viewersOnline|0)>0) return data.viewersOnline|0; if(data&&(data.watching|0)>0) return data.watching|0; return 0; }catch(e){ return 0; } })())),
           h('div',{style:{flex:1}}),
           h('button',{className:'gear',type:'button',onClick:function(){setSettingsOpen(!settingsOpen);}},'⚙')
         ),
@@ -2525,6 +2533,10 @@ function excitingHindi(d, ev){
         settingsOpen?h(React.Fragment,null,
           h('div',{className:'settings-backdrop',onClick:function(){setSettingsOpen(false);}}),
           h('div',{className:'settings-dd'},
+            h('div',{className:'dd-title'},'Logo position'),
+            h('button',{type:'button',onClick:function(){ try{ localStorage.setItem('viewer_logo_pos','above'); document.body.classList.remove('logo-beside'); }catch(e){} setSettingsOpen(false); }},'Above team name'),
+            h('button',{type:'button',onClick:function(){ try{ localStorage.setItem('viewer_logo_pos','beside'); document.body.classList.add('logo-beside'); }catch(e){} setSettingsOpen(false); }},'Beside team name'),
+            h('div',{className:'sep'}),
             h('div',{className:'dd-title'},'Sound'),
             h('div',{className:'dd-title'},'Commentary language'),
             h('button',{type:'button',className:commLang==='en'?'on':'',onClick:function(){lsSet('react_comm_lang','en');setCommLangState('en');setCommLang('en');}},'English'),
@@ -2772,8 +2784,8 @@ function excitingHindi(d, ev){
           ),
           h('div',{className:'side side-right'},
             h('div',{className:'tname'+(celebSide==='B'?' team-celebrate sky-shot-out':'')},
-              h('span',null,dual.nameB),
-              h('img',{className:dual.bBat&&!ended?'wave':'',src:((data&&data.teamBImage)||FLAG_URL[flags.b]||FLAG_URL.au),alt:'',style:(data&&data.teamBImage)?{width:'24px',height:'24px',objectFit:'contain',borderRadius:'4px'}:undefined})
+              h('img',{className:dual.bBat&&!ended?'wave':'',src:((data&&data.teamBImage)||FLAG_URL[flags.b]||FLAG_URL.au),alt:'',style:(data&&data.teamBImage)?{width:'24px',height:'24px',objectFit:'contain',borderRadius:'4px'}:undefined}),
+              h('span',null,dual.nameB)
             ),
             (overCard&&Date.now()<(overCard.until||0))?h('div',{
               className:'sb-players'+(((overCard.b||[]).length>3)?' sp-overflow':''),
