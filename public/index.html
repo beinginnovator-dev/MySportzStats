@@ -4879,7 +4879,20 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
         if (input) input.value = '';
         var pIn = document.getElementById('cup-new-players'); if (pIn) pIn.value = '';
         __cupNewPlayers = []; try { cupRenderNewPlayersList(); } catch (eN) {}
+        // Preserve existing match team selections and names
+        var keepA = (document.getElementById('cup-team-a')||{}).value || '';
+        var keepB = (document.getElementById('cup-team-b')||{}).value || '';
         renderCupUI();
+        try {
+          var sa = document.getElementById('cup-team-a');
+          var sb = document.getElementById('cup-team-b');
+          if (sa && keepA && Array.prototype.indexOf.call(sa.options, null) || true) {
+            for (var i=0;i<sa.options.length;i++) if (sa.options[i].value===keepA) { sa.value=keepA; break; }
+          }
+          if (sb && keepB) {
+            for (var j=0;j<sb.options.length;j++) if (sb.options[j].value===keepB) { sb.value=keepB; break; }
+          }
+        } catch(eKeep){}
         try { cupLoadSelectedRosters(); } catch(e){}
     }
     function cupRemoveTeam(idx) {
