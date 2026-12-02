@@ -89,12 +89,12 @@ body.theme-light .broadcast{background:linear-gradient(180deg,rgba(11,30,75,.93)
   width:100%;max-width:100%;padding:0 2px;box-sizing:border-box;
   min-height:36px;
 }
-.tname img{width:28px;height:28px;object-fit:contain;border-radius:4px;flex-shrink:0;display:block;background:rgba(255,255,255,.08)}
+.tname img{width:56px;height:56px;object-fit:contain;border-radius:6px;flex-shrink:0;display:block;background:rgba(255,255,255,.08)}
 .tname span{overflow:hidden;text-overflow:clip;white-space:normal;word-break:break-word;min-width:0;max-width:100%;line-height:1.15;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .side-left .tname,.side-right .tname{justify-content:flex-start;flex-direction:column}
 
 body.logo-beside .tname{flex-direction:row !important;align-items:center;gap:6px;min-height:24px}
-body.logo-beside .tname img{width:22px;height:22px}
+body.logo-beside .tname img{width:44px;height:44px}
 body.logo-beside .tname span{text-align:left;-webkit-line-clamp:1}
 .side-right body.logo-beside .tname{flex-direction:row-reverse !important}
 .tname img.wave{animation:flagWave 1.2s ease-in-out infinite;transform-origin:center center}
@@ -2754,7 +2754,7 @@ function excitingHindi(d, ev){
         ):(h('div',{className:'score-grid'+(scoreGlow==='runs'?' score-glow-runs':scoreGlow==='wkt'?' score-glow-wkt':'')},
           h('div',{className:'side side-left'},
             h('div',{className:'tname'+(celebSide==='A'?' team-celebrate sky-shot':'')},
-              h('img',{className:dual.aBat&&!ended?'wave':'',src:((data&&data.teamAImage)||FLAG_URL[flags.a]||FLAG_URL.in),alt:'',style:(data&&data.teamAImage)?{width:'24px',height:'24px',objectFit:'contain',borderRadius:'4px'}:undefined}),
+              h('img',{className:dual.aBat&&!ended?'wave':'',src:((data&&data.teamAImage)||FLAG_URL[flags.a]||FLAG_URL.in),alt:'',style:(data&&data.teamAImage)?{width:'56px',height:'56px',objectFit:'contain',borderRadius:'6px'}:undefined}),
               h('span',null,dual.nameA)
             ),
             (overCard&&Date.now()<(overCard.until||0))?h('div',{
@@ -2784,7 +2784,7 @@ function excitingHindi(d, ev){
           ),
           h('div',{className:'side side-right'},
             h('div',{className:'tname'+(celebSide==='B'?' team-celebrate sky-shot-out':'')},
-              h('img',{className:dual.bBat&&!ended?'wave':'',src:((data&&data.teamBImage)||FLAG_URL[flags.b]||FLAG_URL.au),alt:'',style:(data&&data.teamBImage)?{width:'24px',height:'24px',objectFit:'contain',borderRadius:'4px'}:undefined}),
+              h('img',{className:dual.bBat&&!ended?'wave':'',src:((data&&data.teamBImage)||FLAG_URL[flags.b]||FLAG_URL.au),alt:'',style:(data&&data.teamBImage)?{width:'56px',height:'56px',objectFit:'contain',borderRadius:'6px'}:undefined}),
               h('span',null,dual.nameB)
             ),
             (overCard&&Date.now()<(overCard.until||0))?h('div',{
