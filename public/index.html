@@ -3182,7 +3182,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
 .scoreboard-team-box { min-width:0; text-align:center; }
 .team-star { font-size:15px; line-height:1; color:#fbbf24; margin-bottom:2px; text-shadow:0 1px 5px rgba(251,191,36,.35); }
 .team-name-line { display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; color:#fff; font-size:14px; line-height:1.15; font-weight:900; text-transform:uppercase; letter-spacing:.025em; }
-.team-name-line > span:not(.w-2\.5) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.team-name-line > span:not(.w-2\.5) { overflow:visible; text-overflow:clip; white-space:normal; word-break:break-word; line-height:1.15; }
 .team-header-score { margin-top:5px; color:#f8fafc; font-size:16px; line-height:1.1; font-weight:900; letter-spacing:.01em; white-space:nowrap; }
 .header-vs { color:#64748b; font-size:10px; font-weight:900; letter-spacing:.12em; }
 @media (max-width:360px){ .team-name-line{font-size:12px}.team-header-score{font-size:14px}.scoreboard-teams-grid{gap:4px} }
@@ -3234,7 +3234,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                             <div class="w-1/2 flex-shrink-0 px-2 py-2.5 text-center">
                                 <div class="flex items-center justify-center gap-1.5 mb-0.5 min-w-0">
                                     <span id="dual-bat-logo" class="flex-shrink-0 w-6 h-6 inline-flex items-center justify-center"></span>
-                                    <p id="dual-bat-name" class="text-sm font-black uppercase tracking-wide text-amber-300 truncate">Batting</p>
+                                    <p id="dual-bat-name" class="text-sm font-black uppercase tracking-wide text-amber-300 break-words leading-tight">Batting</p>
                                 </div>
                                 <p id="dual-bat-score" class="text-2xl font-black text-emerald-400 leading-tight">0-0 (0.0)</p>
                                 <p id="dual-bat-tag" class="text-[9px] text-white/70 mt-0.5 font-bold">Batting</p>
@@ -3254,7 +3254,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                             <div class="w-1/2 flex-shrink-0 px-2 py-2.5 text-center">
                                 <div class="flex items-center justify-center gap-1.5 mb-0.5 min-w-0">
                                     <span id="dual-bowl-logo" class="flex-shrink-0 w-6 h-6 inline-flex items-center justify-center"></span>
-                                    <p id="dual-bowl-name" class="text-sm font-black uppercase tracking-wide text-sky-300 truncate">Bowling</p>
+                                    <p id="dual-bowl-name" class="text-sm font-black uppercase tracking-wide text-sky-300 break-words leading-tight">Bowling</p>
                                 </div>
                                 <p id="dual-bowl-score" class="text-2xl font-black text-emerald-400 leading-tight">—</p>
                                 <p id="dual-bowl-tag" class="text-[9px] text-white/70 mt-0.5 font-bold">Bowling</p>
@@ -3291,7 +3291,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                     <div id="striker-card" class="bg-slate-800/80 p-3 rounded-xl border border-slate-700/50 flex flex-col">
                         <div class="flex items-center gap-1.5 mb-0.5 min-w-0">
                             <span id="card-bat-logo" class="flex-shrink-0 w-5 h-5 inline-flex"></span>
-                            <p id="card-bat-team" class="text-base font-black text-amber-300 tracking-wider uppercase truncate">—</p>
+                            <p id="card-bat-team" class="text-base font-black text-amber-300 tracking-wider uppercase break-words leading-tight">—</p>
                         </div>
                         <p class="text-xs font-black text-amber-400 tracking-wider uppercase mb-1">🏏 On Strike</p>
                         <select id="select-striker" class="w-full text-sm p-1.5 mb-1.5 rounded text-white focus:outline-none player-select-merged" onchange="updateView()"></select>
@@ -3319,7 +3319,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
 <div id="bowler-card" class="bg-slate-800/80 p-3 rounded-xl border border-slate-700/50 flex flex-col">
                         <div class="flex items-center gap-1.5 mb-0.5 min-w-0">
                             <span id="card-bowl-logo" class="flex-shrink-0 w-5 h-5 inline-flex"></span>
-                            <p id="card-bowl-team" class="text-base font-black text-sky-300 tracking-wider uppercase truncate">—</p>
+                            <p id="card-bowl-team" class="text-base font-black text-sky-300 tracking-wider uppercase break-words leading-tight">—</p>
                         </div>
                         <p class="text-xs font-black text-sky-400 tracking-wider uppercase mb-1">⚾ Bowler</p>
                         <select id="select-bowler" class="w-full text-sm p-1.5 mb-2 rounded text-white focus:outline-none player-select-merged" onchange="updateView()"></select>
@@ -4936,7 +4936,28 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
             try { updateView(); } catch(e){}
         } catch(e) { console.log('renameCupTeamFromSettings', e); }
     }
-function cupRenameTeam(idx) {
+function cupEditTeamImage(idx) {
+        var t = cupTeams[idx];
+        if (!t) return;
+        var input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = function() {
+            var file = input.files && input.files[0];
+            if (!file) return;
+            if (file.size > 150000) { alert('Image too large. Please use under 150KB.'); return; }
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                t.image = e.target.result;
+                saveCupTeams();
+                renderCupUI();
+                try { updateView(); } catch(eU){}
+            };
+            reader.readAsDataURL(file);
+        };
+        input.click();
+    }
+    function cupRenameTeam(idx) {
         try {
             var t = cupTeams[idx];
             if (!t) return;
@@ -5072,12 +5093,13 @@ function cupRenameTeam(idx) {
                         '<div class="flex items-center justify-between gap-2">' +
                         '<span class="flex items-center gap-2 min-w-0">' +
                         '<span class="flex-shrink-0 w-7 h-7">' + teamLogoHtml(t, 28) + '</span>' +
-                        '<span class="text-sm font-bold theme-text truncate">' + t.name + '</span></span>' +
+                        '<span class="text-sm font-bold theme-text break-words">' + t.name + '</span></span>' +
                         '<span class="text-[10px] theme-muted font-bold flex-shrink-0">' + n + ' players</span></div>' +
                         '<p class="text-[11px] theme-muted leading-snug">' + (preview || 'No players') + '</p>' +
                         '<div class="flex gap-2 pt-0.5 flex-wrap">' +
                         '<button type="button" onclick="cupEditTeamPlayers(' + i + ')" class="flex-1 min-w-[70px] text-[10px] font-bold uppercase py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Edit Players</button>' +
                         '<button type="button" onclick="cupRenameTeam(' + i + ')" class="text-[10px] font-bold uppercase py-1 px-2 rounded bg-amber-50 text-amber-800 border border-amber-200">Rename</button>' +
+                        '<button type="button" onclick="cupEditTeamImage(' + i + ')" class="text-[10px] font-bold uppercase py-1 px-2 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">Edit Logo</button>' +
                         '<button type="button" onclick="cupRemoveTeam(' + i + ')" class="text-[10px] font-bold uppercase py-1 px-2 rounded text-red-600 border border-red-200">Remove</button>' +
                         '</div></div>';
                 }).join('');
