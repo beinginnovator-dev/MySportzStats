@@ -104,7 +104,7 @@
                        ((typeof totalScore !== 'undefined') && (totalScore|0) > 0);
             if (live) publishLiveViewerState();
         } catch(eHB){}
-    }, 500); /* v108 faster publish */
+    }, 250); /* faster publish for live updates */
 
             if (ok && typeof restoreUIFromState === 'function') restoreUIFromState();
             else if (typeof updateView === 'function') updateView();
@@ -5541,7 +5541,7 @@ function cupEditTeamImage(idx) {
                     btn.textContent = lk ? '🔒' : '🔓';
                     btn.title = lk ? 'Unlock scroll' : 'Lock vertical scroll';
                 }
-            }, 400);
+            }, 200);
         } catch (e) {}
     })();
 
@@ -19831,7 +19831,7 @@ body[data-theme="dark"] #quickinfo-content .text-emerald-400 {
         publishLiveViewerState();
       }
     } catch(e){}
-  }, 400);
+  }, 200);
   // Also call after common pad buttons
   document.addEventListener('click', function(){
     setTimeout(function(){
