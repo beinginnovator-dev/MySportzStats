@@ -1585,10 +1585,13 @@ function excitingHindi(d, ev){
         var pr=Number(prev.runs), pw=Number(prev.wickets), pb=Number(prev.balls);
         var nr=d.runs!=null?Number(d.runs):pr, nw=d.wickets!=null?Number(d.wickets):pw, nb=d.balls!=null?Number(d.balls):pb;
         var pi=Number(prev.innings)||1, ni=d.innings!=null?Number(d.innings):pi;
-        // Same innings: never allow score to go backwards from a stale snapshot
+        // Same innings: never allow score to go backwards or reset to 0 from a stale/partial snapshot
         if(ni===pi && !d.matchEnded && !force){
-          if(nr<pr || nw<pw || (nb<pb && nr<=pr && nw<=pw)){
-            d = Object.assign({}, d, { runs:pr, wickets:pw, balls:pb, overs: prev.overs });
+          var keepPrev = (nr<pr || nw<pw || (nb<pb && nr<=pr && nw<=pw));
+          // Also keep previous if new payload looks empty (0/0 or missing) but we had real score
+          if(!keepPrev && pr > 0 && (nr === 0 || nr == null) && (nw === 0 || nw == null)) keepPrev = true;
+          if(keepPrev){
+            d = Object.assign({}, d, { runs:pr, wickets:pw, balls:pb, overs: prev.overs, teamARuns: prev.teamARuns, teamBRuns: prev.teamBRuns, teamAWickets: prev.teamAWickets, teamBWickets: prev.teamBWickets, teamAOvers: prev.teamAOvers, teamBOvers: prev.teamBOvers });
           }
         }
         var merged = Object.assign({}, prev, d);
@@ -2776,7 +2779,23 @@ function excitingHindi(d, ev){
               h('div',{className:'vs-label',style:{minHeight:28,display:'flex',alignItems:'center',justifyContent:'center',opacity:(event||(data&&(data.matchEnded||data.matchResult)))?0.2:1}},'VS'),
               (data&&(data.matchEnded||data.matchResult))?h('div',{className:'result-banner'},
                 h('div',{className:'rb-title'},'MATCH RESULT'),
-                h('div',{className:'rb-main'}, String(data.matchResult||data.resultText||data.winnerText||'Match completed')),
+                (function(){
+                  var resText = String(data.matchResult||data.resultText||data.winnerText||'Match completed');
+                  var winSide = '';
+                  var rt = resText.toLowerCase();
+                  if(rt.indexOf((dual.nameA||'').toLowerCase())>=0 && (dual.nameA||'').length>2) winSide='A';
+                  else if(rt.indexOf((dual.nameB||'').toLowerCase())>=0 && (dual.nameB||'').length>2) winSide='B';
+                  else if(data.winnerSide) winSide = String(data.winnerSide).toUpperCase();
+                  var winImg = '';
+                  if(winSide==='A' && data.teamAImage) winImg = data.teamAImage;
+                  else if(winSide==='B' && data.teamBImage) winImg = data.teamBImage;
+                  else if(winSide==='A') winImg = FLAG_URL[flags.a]||'';
+                  else if(winSide==='B') winImg = FLAG_URL[flags.b]||'';
+                  return h('div',{className:'rb-main',style:{display:'flex',alignItems:'center',justifyContent:'center',gap:'8px',flexWrap:'wrap'}},
+                    winImg ? h('img',{src:winImg,alt:'',style:{width:'32px',height:'32px',objectFit:'contain',borderRadius:'4px',background:'rgba(255,255,255,.1)'}}) : null,
+                    h('span',null, resText)
+                  );
+                })(),
                 h('div',{className:'rb-sub'}, (dual.nameA||'')+' · '+(dual.nameB||''))
               ):null,
               event?h('div',{key:'vsb-'+lastEvKey.current,className:'ev-banner show float-up '+evCls,style:{position:'absolute',left:'50%',top:'100%',transform:'translate(-50%,6px)',zIndex:40,minWidth:150,maxWidth:(event&&event.kind==='wicket')?280:220,pointerEvents:'none',marginTop:4,whiteSpace:(event&&event.kind==='wicket')?'normal':'nowrap',lineHeight:1.15,padding:(event&&event.kind==='wicket')?'12px 16px':'14px 22px',fontSize:(event&&event.kind==='wicket')?16:20}},(event.kind==='wicket'?('WICKET · '+wicketTypeFromData(data)):(event.text||event.kind||'')).toString()):null
