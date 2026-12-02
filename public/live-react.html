@@ -84,14 +84,13 @@ body.theme-light .broadcast{background:linear-gradient(180deg,rgba(11,30,75,.93)
 .side{text-align:center;min-width:0;min-height:108px;overflow:hidden;padding:0 6px;box-sizing:border-box;width:100%}
 .tname{
   font-size:11px;font-weight:800;text-transform:uppercase;
-  display:flex;align-items:center;justify-content:center;gap:5px;color:#f8fafc;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;color:#f8fafc;
   width:100%;max-width:100%;padding:0 2px;box-sizing:border-box;
-  min-height:18px;
+  min-height:36px;
 }
-.tname img{width:20px;height:14px;object-fit:cover;border-radius:2px;flex-shrink:0;display:block}
-.tname span{overflow:hidden;text-overflow:clip;white-space:normal;word-break:break-word;min-width:0;max-width:100%;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.side-left .tname{justify-content:flex-start}
-.side-right .tname{justify-content:flex-end;flex-direction:row-reverse}
+.tname img{width:28px;height:28px;object-fit:contain;border-radius:4px;flex-shrink:0;display:block;background:rgba(255,255,255,.08)}
+.tname span{overflow:hidden;text-overflow:clip;white-space:normal;word-break:break-word;min-width:0;max-width:100%;line-height:1.15;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.side-left .tname,.side-right .tname{justify-content:flex-start;flex-direction:column}
 .tname img.wave{animation:flagWave 1.2s ease-in-out infinite;transform-origin:center center}
 @keyframes flagWave{0%{transform:translateX(-2px) rotate(-4deg)}50%{transform:translateX(2px) rotate(4deg)}100%{transform:translateX(-2px) rotate(-4deg)}}
 .score-num{font-size:26px;font-weight:900;line-height:1.05;margin:4px 0 0;color:#fff}
@@ -2517,7 +2516,7 @@ function excitingHindi(d, ev){
 
       h('div',{className:'broadcast'},
         h('div',{className:'bar'},
-          h('span',{className:'live-pill'},h('i'),'LIVE · '+((function(){ try{ var src=viewers||[]; var n=0; for(var i=0;i<src.length;i++){ var v=src[i]; if(v&&(v.online===true||v.status==='online')) n++; } if(n>0) return n; if(data&&(data.viewersOnline|0)>0) return data.viewersOnline|0; if(data&&(data.watching|0)>0) return data.watching|0; if(data&&(data.viewerCount|0)>0) return data.viewerCount|0; return 0; }catch(e){ return 0; } })())),
+          h('span',{className:'live-pill'},h('i'),'LIVE · '+((function(){ try{ var src=viewers||[]; var n=0; for(var i=0;i<src.length;i++){ var v=src[i]; if(!v) continue; if(v.online===true||v.status==='online'||v.online===1||v.active) n++; else if(v.name||v.uid||v.id) n++; } if(n>0) return n; if(Array.isArray(src) && src.length) return src.length; if(data&&(data.viewersOnline|0)>0) return data.viewersOnline|0; if(data&&(data.watching|0)>0) return data.watching|0; if(data&&(data.viewerCount|0)>0) return data.viewerCount|0; if(data&&Array.isArray(data.viewers)) return data.viewers.length; return 0; }catch(e){ return 0; } })())),
           h('div',{style:{flex:1}}),
           h('button',{className:'gear',type:'button',onClick:function(){setSettingsOpen(!settingsOpen);}},'⚙')
         ),
