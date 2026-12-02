@@ -2935,7 +2935,23 @@ function excitingHindi(d, ev){
             ),
             h('div',{className:'result'},
               h('div',{className:'lbl'},'MATCH RESULT'),
-              h('div',{className:'txt'},(data&&(data.matchResult||data.resultText))||'Match completed'),
+              (function(){
+                var resText = String((data&&(data.matchResult||data.resultText))||'Match completed');
+                var winSide = '';
+                var rt = resText.toLowerCase();
+                if(rt.indexOf((dual.nameA||'').toLowerCase())>=0 && (dual.nameA||'').length>2) winSide='A';
+                else if(rt.indexOf((dual.nameB||'').toLowerCase())>=0 && (dual.nameB||'').length>2) winSide='B';
+                else if(data&&data.winnerSide) winSide = String(data.winnerSide).toUpperCase();
+                var winImg = '';
+                if(winSide==='A' && data&&data.teamAImage) winImg = data.teamAImage;
+                else if(winSide==='B' && data&&data.teamBImage) winImg = data.teamBImage;
+                else if(winSide==='A') winImg = FLAG_URL[flags.a]||'';
+                else if(winSide==='B') winImg = FLAG_URL[flags.b]||'';
+                return h('div',{className:'txt',style:{display:'flex',alignItems:'center',justifyContent:'center',gap:'10px',flexWrap:'wrap'}},
+                  winImg ? h('img',{src:winImg,alt:'',style:{width:'36px',height:'36px',objectFit:'contain',borderRadius:'6px',background:'rgba(255,255,255,.15)',flexShrink:0}}) : null,
+                  h('span',null, resText)
+                );
+              })(),
               h('div',{className:'sc'},dual.nameA+': '+fa.main+' '+fa.sub,h('br'),dual.nameB+': '+fb.main+' '+fb.sub),
               h('div',{className:'pom'},'Man of the match: '+(pom||(data&&data.strikerName)||'—'))
             )
