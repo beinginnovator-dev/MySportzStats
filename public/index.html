@@ -5186,23 +5186,28 @@ function cupEditTeamImage(idx) {
           if (selA && selA.value) localStorage.setItem('cup_match_teamA', selA.value);
           if (selB && selB.value) localStorage.setItem('cup_match_teamB', selB.value);
         } catch(e){}
-        try { restoreCupMatchForm(); } catch(eR){}
-        // re-apply team sticky after restore
+        // Only restore form once on first load, not on every rebuild
+        if (!window.__cupFormRestored) {
+          try { restoreCupMatchForm(); window.__cupFormRestored = true; } catch(eR){}
+        }
+        // Re-apply team selection only if the select is currently empty
         try {
           var sa = document.getElementById('cup-team-a');
           var sb = document.getElementById('cup-team-b');
           var ta = localStorage.getItem('cup_match_teamA') || '';
           var tb = localStorage.getItem('cup_match_teamB') || '';
-          if (sa && ta && Array.prototype.some.call(sa.options, function(o){ return o.value===ta; })) sa.value = ta;
-          if (sb && tb && Array.prototype.some.call(sb.options, function(o){ return o.value===tb; })) sb.value = tb;
+          if (sa && !sa.value && ta && Array.prototype.some.call(sa.options, function(o){ return o.value===ta; })) sa.value = ta;
+          if (sb && !sb.value && tb && Array.prototype.some.call(sb.options, function(o){ return o.value===tb; })) sb.value = tb;
         } catch(eT){}
         // Wire select change to load rosters (overwrite inline if needed)
         if (selA) selA.onchange = function() {
             var n = document.getElementById('cup-cfg-teamA-name'); if (n) n.value = this.value;
+            try { localStorage.setItem('cup_match_teamA', this.value); saveCupMatchForm(); } catch(e){}
             cupLoadSelectedRosters(); syncCupToScoreboardSettings(); try{updateMatchDescHeader();}catch(e){}
         };
         if (selB) selB.onchange = function() {
             var n = document.getElementById('cup-cfg-teamB-name'); if (n) n.value = this.value;
+            try { localStorage.setItem('cup_match_teamB', this.value); saveCupMatchForm(); } catch(e){}
             cupLoadSelectedRosters(); syncCupToScoreboardSettings(); try{updateMatchDescHeader();}catch(e){}
         };
         try { cupLoadSelectedRosters(); } catch(e){}
