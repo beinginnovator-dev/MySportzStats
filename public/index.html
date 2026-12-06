@@ -3418,7 +3418,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                     </div>
                     <div class="winner-actions w-full max-w-sm">
                         <button type="button" onclick="undoCompletedMatch()" class="flex-1 bg-amber-500 text-slate-950 text-sm font-extrabold py-2.5 px-3 rounded-xl shadow-md">↩ Undo last ball</button>
-                        <button type="button" onclick="handleNewMatchClick()" class="flex-1 bg-emerald-500 text-slate-950 text-sm font-extrabold py-2.5 px-3 rounded-xl shadow-md">New Match 🔄</button>
+                        <button type="button" onclick="handleNewMatchClick()" class="flex-1 bg-emerald-500 text-slate-950 text-sm font-extrabold py-2.5 px-3 rounded-xl shadow-md">Save & New Match</button>
                     </div>
                 </div>
             </div>
@@ -10996,12 +10996,25 @@ function updateView() {
     function handleNewMatchClick() {
         showModal({
             type: 'confirm',
-            title: "Start New Match?",
-            message: "Scoreboard will be reset. You will go to the Toss page for the next match.",
-            icon: "🔄",
-            confirmText: "Reset",
+            title: "Save & Start New Match?",
+            message: "Current match will be saved to History and the viewer, then the scoreboard will reset. You will go to the Toss page for the next match.",
+            icon: "💾",
+            confirmText: "Save & New",
             cancelText: "Cancel",
-            onConfirm: function() { performNewMatchReset(); }
+            onConfirm: function() {
+                try {
+                    var winner = (typeof matchWinner !== 'undefined' && matchWinner) ? matchWinner : ((typeof getMatchResultText === 'function') ? getMatchResultText() : 'In Progress');
+                    if (typeof saveMatchToHistorySafe === 'function') {
+                        saveMatchToHistorySafe(winner || 'In Progress');
+                    } else if (typeof saveMatchToHistory === 'function') {
+                        saveMatchToHistory(winner || 'In Progress');
+                    }
+                    // Also push current state to live viewer if available
+                    try { if (typeof publishLive === 'function') publishLive(); } catch(ePub){}
+                    try { if (typeof pushLiveUpdate === 'function') pushLiveUpdate(); } catch(ePush){}
+                } catch(eSave) { console.warn('Save before new match failed', eSave); }
+                performNewMatchReset();
+            }
         });
     }
 
