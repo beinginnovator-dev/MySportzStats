@@ -2572,7 +2572,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                     <span class="live-dot"></span>
                     <span class="text-[10px] font-black tracking-[0.2em] text-red-400 uppercase">Live</span>
                 </span>
-                <h1 class="text-[11px] font-bold text-slate-300 uppercase tracking-widest">My Cricket Scorer</h1>
+                <h1 class="mys-brand-title text-base font-black italic tracking-tight">MySportzStats <small>CRICKET SCORER</small></h1>
             </div>
             <p id="header-match-desc" class="text-center text-[11px] font-black text-amber-300 uppercase tracking-wide mt-1.5 px-2"></p>
             <!-- Team names removed from header; keep hidden nodes for JS compatibility -->
@@ -2605,6 +2605,21 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
 
         <!-- PAGE: CUP — simple teams + create match (first page) -->
         <div id="page-tournament" class="space-y-4">
+            <section class="mys-home-dashboard">
+                <div class="mys-welcome-hero">
+                    <p class="mys-welcome-kicker">WELCOME TO</p>
+                    <h2>MySportzStats</h2>
+                    <p>Score · Manage · Analyse · Share</p>
+                </div>
+                <div class="mys-home-actions">
+                    <button type="button" onclick="switchTab('scoring')"><span>▶</span><b>Live Match</b><small>Score a match now</small></button>
+                    <button type="button" onclick="setCupSubTab('teams')"><span>♟</span><b>Teams</b><small>Manage teams &amp; players</small></button>
+                    <button type="button" onclick="setCupSubTab('tournament')"><span>🏆</span><b>Tournament</b><small>Create &amp; manage events</small></button>
+                    <button type="button" onclick="switchTab('rankings')"><span>▥</span><b>Stats &amp; Rankings</b><small>Orange, Purple &amp; more</small></button>
+                    <button type="button" onclick="switchTab('history')"><span>◷</span><b>Match History</b><small>View past matches</small></button>
+                    <button type="button" onclick="switchTab('quickinfo')"><span>⚙</span><b>Settings &amp; More</b><small>App, display &amp; sharing</small></button>
+                </div>
+            </section>
             <div class="cup-hero border border-indigo-500/40 rounded-xl p-4 bg-gradient-to-br from-indigo-700 to-purple-800 text-white shadow-lg">
                 <h2 class="text-base font-black uppercase tracking-widest mb-1 text-white">🏟️ Cup</h2>
                 <p class="text-xs text-white/90 leading-relaxed">Add teams, then create a match: Group Match, Knockout, Quarter, Semi or Final.</p>
@@ -20498,5 +20513,64 @@ body.scoring-page #page-scoring #scoring-controls-panel,
 }
 body.scoring-active #page-scoring { padding-bottom: 1rem !important; }
 </style>
+
+<style id="mysportzstats-approved-skin-v1">
+:root{--mys-green:#008b5a;--mys-green-deep:#006b49;--mys-navy:#062b40;--mys-ink:#142536;--mys-line:#dbe5eb;--mys-soft:#f3f7fa}
+html,body{background:#edf3f7!important;color:var(--mys-ink)!important}
+.app-shell{max-width:28rem!important;min-height:100dvh!important;padding:0 0 5.5rem!important;background:#f7fafc!important;box-shadow:0 8px 34px rgba(12,42,62,.12)!important}
+.espn-header{margin:0!important;padding:.8rem .9rem .65rem!important;border-radius:0 0 18px 18px!important;background:linear-gradient(135deg,#062c42 0%,#064b55 58%,#006c50 100%)!important;box-shadow:0 5px 18px rgba(0,35,55,.2)!important;min-height:82px}
+.espn-header-top{justify-content:center!important;padding:.35rem .5rem!important;border:0!important}
+.espn-header-top>span{display:none!important}
+.mys-brand-title{color:#fff!important;font-size:21px!important;line-height:1.1!important;text-align:center!important}
+.mys-brand-title:before{content:"◉";display:inline-flex;align-items:center;justify-content:center;margin-right:9px;color:#52dc83;font-size:25px;text-shadow:0 0 12px rgba(65,230,130,.4)}
+.mys-brand-title small{display:block;font-size:9px;letter-spacing:.28em;font-style:normal;font-weight:700;color:#d7e8ed;margin-top:4px}
+#header-match-desc{color:#eaf7f1!important;font-size:11px!important;margin-top:8px!important}
+#innings-banner{background:#ffffff1c!important;border:1px solid #ffffff30!important}
+#main-tabbar{position:fixed!important;left:50%!important;bottom:0!important;transform:translateX(-50%)!important;width:min(100%,28rem)!important;margin:0!important;padding:8px 5px max(8px,env(safe-area-inset-bottom))!important;border-radius:17px 17px 0 0!important;background:rgba(255,255,255,.97)!important;border:1px solid #dce6eb!important;box-shadow:0 -5px 22px rgba(14,43,59,.12)!important;backdrop-filter:blur(16px)!important;z-index:100000!important;gap:2px!important}
+#main-tabbar button{min-width:0!important;min-height:48px!important;padding:5px 1px!important;border-radius:11px!important;color:#34485a!important;font-size:10px!important;font-weight:750!important;background:transparent!important}
+#main-tabbar button.espn-tab-active{background:linear-gradient(145deg,#079b66,#00784e)!important;color:#fff!important;box-shadow:0 3px 9px #008b5a35!important}
+#page-tournament,#page-scoring,#page-toss,#page-stats,#page-rankings,#page-history,#page-quickinfo,#page-players,#page-reports,#page-livefeed{padding:12px!important}
+.mys-home-dashboard{margin-bottom:13px}
+.mys-welcome-hero{position:relative;overflow:hidden;min-height:154px;border-radius:20px;padding:25px 15px 20px;text-align:center;color:#fff;background:radial-gradient(ellipse at 12% 40%,#ffffff35 0 2%,transparent 15%),radial-gradient(ellipse at 88% 35%,#ffffff35 0 2%,transparent 15%),linear-gradient(160deg,#07324b 0%,#07556a 55%,#008b5a 100%);box-shadow:0 7px 18px rgba(5,52,68,.2)}
+.mys-welcome-hero:before{content:"";position:absolute;left:-8%;right:-8%;bottom:-44px;height:92px;border-radius:50% 50% 0 0;background:linear-gradient(165deg,#78d92f 0 12%,#00884e 13% 50%,#064b3a 51%);transform:rotate(-4deg)}
+.mys-welcome-hero>*{position:relative;z-index:1}
+.mys-welcome-kicker{font-size:11px;font-weight:800;letter-spacing:.16em;opacity:.9}
+.mys-welcome-hero h2{font-size:25px;line-height:1.2;font-weight:950;font-style:italic;margin:4px 0 10px}
+.mys-welcome-hero p:last-child{font-size:12px;font-weight:650}
+.mys-home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+.mys-home-actions button{min-height:112px;border:1px solid #d5e0e7;border-radius:16px;background:linear-gradient(180deg,#fff,#f5f8fa);box-shadow:0 3px 9px rgba(21,52,72,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 7px;color:#10283a}
+.mys-home-actions button:first-child{background:linear-gradient(145deg,#08a36b,#006b4b);color:#fff;border-color:#008a5a}
+.mys-home-actions button span{font-size:27px;line-height:1.1;color:#087b56;margin-bottom:5px;font-weight:900}
+.mys-home-actions button:first-child span{color:#fff}
+.mys-home-actions button b{font-size:14px;font-weight:900}
+.mys-home-actions button small{font-size:10px;color:inherit;opacity:.8;margin-top:3px}
+.cup-hero{border-radius:16px!important}
+#page-scoring{gap:9px!important}
+#sb-swipe-track{background:transparent!important;border-radius:18px!important}
+#scoreboard-card{background:linear-gradient(145deg,#064c3b 0%,#008b5a 58%,#006447 100%)!important;border:1px solid #37d58d!important;border-radius:19px!important;box-shadow:0 6px 18px rgba(0,104,68,.2)!important}
+#scoreboard-card .border-slate-800{border-color:#ffffff35!important}
+#scoreboard-card [id^="dual-"]{color:#fff}
+.dual-score-card{background:#ffffff18!important;border:1px solid #ffffff38!important;border-radius:13px!important}
+#dual-bat-score,#dual-bowl-score{color:#fff!important;font-size:25px!important}
+#dual-bat-name,#dual-bowl-name{color:#fff!important}
+#striker-card,#non-striker-card,#bowler-card{border-radius:15px!important;border:1px solid #d6e3ea!important;box-shadow:0 3px 10px rgba(18,48,66,.07)!important}
+#current-over-balls{background:#fff!important;border:1px solid #dce6ec!important;border-radius:13px!important;padding:9px!important;color:#172b3a!important}
+#over-summary-line,#innings-summary-line{color:#e9fff4!important}
+#scoring-controls-panel{background:#fff!important;border:1px solid #d8e4eb!important;border-radius:17px!important;padding:10px!important;box-shadow:0 4px 15px rgba(14,43,59,.08)!important}
+#scoring-controls-panel .grid{gap:7px!important}
+#scoring-controls-panel .score-btn,#scoring-controls-panel button.score-btn{height:58px!important;min-height:58px!important;border-radius:14px!important;font-size:13px!important;font-weight:900!important;box-shadow:0 3px 0 rgba(12,30,45,.16),0 4px 10px rgba(12,30,45,.1)!important}
+#scoring-controls-panel .grid.grid-cols-3 button{height:58px!important;min-height:58px!important}
+#scoring-controls-panel button[onclick*="recordDelivery(0"]{background:linear-gradient(145deg,#637b8e,#344c60)!important}
+#scoring-controls-panel button[onclick*="promptDirWheel(1"],#scoring-controls-panel button[onclick*="promptDirWheel(2"],#scoring-controls-panel button[onclick*="promptDirWheel(3"]{background:linear-gradient(145deg,#1682ed,#0750b9)!important}
+#scoring-controls-panel button[onclick*="promptDirWheel(4"]{background:linear-gradient(145deg,#27bd50,#078331)!important}
+#scoring-controls-panel button[onclick*="promptDirWheel(6"]{background:linear-gradient(145deg,#8338e9,#5420b6)!important}
+#scoring-controls-panel button[onclick*="'wide'"],#scoring-controls-panel button[onclick*="promptNoBall"]{background:linear-gradient(145deg,#ff9a08,#e56a00)!important}
+#scoring-controls-panel button[onclick*="promptLegBye"],#scoring-controls-panel button[onclick*="'bye'"]{background:linear-gradient(145deg,#ec6096,#b72c68)!important}
+#scoring-controls-panel button[onclick*="initiateWicket"]{background:linear-gradient(145deg,#ed3942,#b91520)!important}
+#page-scoring .theme-panel,#page-scoring .swipe-stats-scroll{border-radius:16px!important}
+#page-tournament .theme-panel,#page-stats .theme-panel,#page-rankings .theme-panel,#page-history .theme-panel{border-radius:16px!important;border-color:#dce6ec!important;box-shadow:0 3px 12px rgba(15,45,65,.05)!important}
+@media(max-width:360px){.mys-home-actions button{min-height:100px}.mys-home-actions button b{font-size:12px}#scoring-controls-panel .score-btn{font-size:11px!important}}
+</style>
+
 </body>
 </html>
