@@ -749,12 +749,6 @@ export class MatchDO {
         }
         break;
 
-      case "ping":
-        try {
-          ws.send(JSON.stringify({ type: "pong" }));
-        } catch (_) {}
-        break;
-
       // ---- Live mic commentary (WebRTC signaling relay) ----
       case "mic-start":
         // Accept from scorer role OR any client that claims start (single broadcaster)
