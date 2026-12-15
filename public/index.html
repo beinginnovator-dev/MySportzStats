@@ -4581,7 +4581,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
     }
 
     // ===== Local-first CUP database: IndexedDB is canonical; localStorage is migration/fallback only =====
-    var CUP_DB_NAME = 'MySportzStatsLocal';
+    var CUP_DB_NAME = 'MySportzStatsDB';
     var CUP_DB_VERSION = 2;
     var cupDb = null;
     var cupDbReady = false;
@@ -4711,6 +4711,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 cupTeams = cupPrepareTeams(savedRows);
                 renderCupUI();
                 try { cupLoadSelectedRosters(); } catch(e) {}
+                return cupDbReplaceAll(cupTeams);
             } else {
                 // First run: migrate existing localStorage teams into IndexedDB.
                 cupTeams = cupPrepareTeams(cupTeams);
