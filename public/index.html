@@ -20710,5 +20710,30 @@ body[data-theme="amazing"] .app-modal-card * { color:inherit; }
 #page-stats .fow-table th:nth-child(7), #page-stats .fow-table td:nth-child(7) { min-width:100px; }
 </style>
 
+
+<style id="mysportz-history-modal-table-fix">
+#history-detail-modal #history-detail-content .history-scorecard-table-wrap {
+  width:100%; max-width:100%; overflow-x:auto; overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+#history-detail-modal #history-detail-content table.history-scorecard-table {
+  width:max-content !important; min-width:680px !important;
+  table-layout:auto !important;
+}
+#history-detail-modal #history-detail-content table.history-scorecard-table tr > :first-child {
+  width:150px !important; min-width:150px !important;
+  white-space:nowrap !important; word-break:normal !important; overflow-wrap:normal !important;
+}
+#history-detail-modal #history-detail-content table.history-scorecard-table tr > :nth-child(2),
+#history-detail-modal #history-detail-content table.history-scorecard-table tr > :nth-child(3),
+#history-detail-modal #history-detail-content table.history-scorecard-table tr > :nth-child(4),
+#history-detail-modal #history-detail-content table.history-scorecard-table tr > :nth-child(5),
+#history-detail-modal #history-detail-content table.history-scorecard-table tr > :nth-child(6) {
+  min-width:58px; white-space:nowrap !important;
+}
+#history-detail-modal #history-detail-content table.history-scorecard-table tr > :last-child {
+  min-width:115px; white-space:normal !important;
+}
+</style>
 </body>
 </html>
