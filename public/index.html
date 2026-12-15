@@ -3439,23 +3439,23 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
 
             <!-- Scoring controls — placed directly below the scoreboard -->
             <div id="scoring-controls-panel" class="theme-panel border theme-border rounded-lg p-3 space-y-2 sticky-score-controls">
-                <div class="grid grid-cols-5 gap-2 text-center text-xs font-bold tracking-wider">
+                <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold tracking-wider">
                     <button onclick="recordDelivery(0, 'legal', false, 0)" class="score-btn bg-gradient-to-b from-slate-400 to-slate-600 text-white py-3 rounded-lg shadow-sm transition-all">Dot</button>
                     <button onclick="promptDirWheel(1, 0)" class="score-btn bg-gradient-to-b from-blue-500 to-blue-700 text-white py-3 rounded-lg shadow-sm transition-all">1</button>
                     <button onclick="promptDirWheel(2, 0)" class="score-btn bg-gradient-to-b from-blue-500 to-blue-700 text-white py-3 rounded-lg shadow-sm transition-all">2</button>
                     <button onclick="promptDirWheel(3, 0)" class="score-btn bg-gradient-to-b from-blue-500 to-blue-700 text-white py-3 rounded-lg shadow-sm transition-all">3</button>
-                    <button onclick="promptDirWheel(4, 4)" class="score-btn bg-gradient-to-b from-emerald-400 to-emerald-600 text-white py-3 rounded-lg shadow-sm transition-all font-extrabold text-sm">4</button>
                 </div>
                 <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold tracking-wider">
+                    <button onclick="promptDirWheel(4, 4)" class="score-btn bg-gradient-to-b from-emerald-400 to-emerald-600 text-white py-3 rounded-lg shadow-sm transition-all font-extrabold text-sm">4</button>
                     <button onclick="promptDirWheel(6, 6)" class="score-btn bg-gradient-to-b from-teal-400 to-teal-600 text-white py-3 rounded-lg shadow-sm transition-all font-extrabold text-sm">6</button>
                     <button onclick="recordDelivery(1, 'wide', false, 0)" class="score-btn bg-gradient-to-b from-purple-400 to-purple-600 text-white py-3 rounded-lg normal-case shadow-sm transition-all">Wide</button>
                     <button onclick="promptNoBall()" class="score-btn bg-gradient-to-b from-purple-400 to-purple-600 text-white py-3 rounded-lg normal-case shadow-sm transition-all">No Ball</button>
-                    <button type="button" onclick="promptLegBye()" class="score-btn bg-gradient-to-b from-fuchsia-400 to-fuchsia-700 text-white py-3 rounded-lg normal-case shadow-sm transition-all">Leg Bye</button>
                 </div>
-
-                <button onclick="initiateWicket()" class="score-btn w-full bg-gradient-to-b from-red-500 to-red-700 text-white font-black py-3 rounded-lg shadow-sm text-sm uppercase tracking-widest transition-all">
-                    💥 WICKET!
-                </button>
+                <div class="grid grid-cols-3 gap-2 text-center text-xs font-bold tracking-wider">
+                    <button type="button" onclick="promptLegBye()" class="score-btn bg-gradient-to-b from-fuchsia-400 to-fuchsia-700 text-white py-3 rounded-lg normal-case shadow-sm transition-all">Leg Bye</button>
+                    <button type="button" onclick="(function(){var r=parseInt(prompt('Bye runs (1-6)?','1'),10);if(r>=1&&r<=6)recordDelivery(r,'bye',false,0);})()" class="score-btn bg-gradient-to-b from-fuchsia-400 to-fuchsia-700 text-white py-3 rounded-lg normal-case shadow-sm transition-all">Bye</button>
+                    <button onclick="initiateWicket()" class="score-btn bg-gradient-to-b from-red-500 to-red-700 text-white font-black py-3 rounded-lg shadow-sm text-sm uppercase tracking-widest transition-all">Wicket</button>
+                </div>
             </div>
 
             <!-- Direction gel-button popup — same size as 1/2/4/6 -->
@@ -19068,6 +19068,9 @@ body[data-theme="dark"] #scoring-controls-panel {
 #scoring-controls-panel .grid.grid-cols-5 {
   grid-template-columns: repeat(5, 1fr) !important;
 }
+#scoring-controls-panel .grid.grid-cols-3 {
+  grid-template-columns: repeat(3, 1fr) !important;
+}
 #scoring-controls-panel .grid.grid-cols-4 {
   grid-template-columns: repeat(4, 1fr) !important;
 }
@@ -19093,15 +19096,14 @@ body[data-theme="dark"] #scoring-controls-panel {
   transform: translateY(2px) scale(0.97) !important;
   box-shadow: 0 1px 0 rgba(0,0,0,.15) !important;
 }
-/* Wicket full width uniform */
-#scoring-controls-panel button[onclick*="initiateWicket"],
-#scoring-controls-panel .score-btn.w-full {
-  min-height: 50px !important;
-  height: 50px !important;
+/* Wicket shares the same dimensions as Bye and Leg Bye in the third row. */
+#scoring-controls-panel .grid.grid-cols-3 button[onclick*="initiateWicket"] {
+  min-height: 48px !important;
+  height: 48px !important;
   border-radius: 12px !important;
-  font-size: 14px !important;
+  font-size: 13px !important;
   font-weight: 900 !important;
-  margin-top: 4px !important;
+  margin-top: 0 !important;
 }
 /* Light theme white pad chrome (keep colorful keys) */
 body[data-theme="light"] #scoring-controls-panel,
