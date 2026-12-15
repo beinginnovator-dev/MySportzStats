@@ -16720,22 +16720,71 @@ function printHistoryMatch(){
 
     // Boot: theme + cup list (after DOM is ready)
     try { restoreThemeOnBoot(); } catch(e){}
+    function normalizeOfflineCupTeams(raw) {
+        if (!Array.isArray(raw)) return [];
+        return raw.map(function(t) {
+            if (typeof t === 'string') {
+                return { id: 'team_' + Date.now() + '_' + Math.random().toString(36).slice(2,8), name: t, players: [], logo: generateTeamLogo(t, usedLogoColors()), image: null };
+            }
+            var name = (t && t.name) || 'Team';
+            var players = [];
+            try { players = JSON.parse(JSON.stringify(Array.isArray(t && t.players) ? t.players : [])); } catch(e) {}
+            return {
+                id: (t && t.id) || ('team_' + Date.now() + '_' + Math.random().toString(36).slice(2,8)),
+                name: name,
+                players: players,
+                logo: (t && t.logo) || generateTeamLogo(name, usedLogoColors()),
+                image: (t && t.image) || null
+            };
+        });
+    }
+    function restoreCupTeamsFromIndexedDB() {
+        try {
+            if (!window.indexedDB || window.__cupTeamsIdbRestoreStarted || cupTeams.length) return;
+            window.__cupTeamsIdbRestoreStarted = true;
+            var req = indexedDB.open('MySportzStatsDB', 1);
+            req.onsuccess = function(ev) {
+                var db = ev.target.result;
+                try {
+                    if (!db.objectStoreNames.contains('teams')) { db.close(); return; }
+                    var tx = db.transaction('teams', 'readonly');
+                    var getReq = tx.objectStore('teams').get('cupTeams');
+                    getReq.onsuccess = function() {
+                        var restored = normalizeOfflineCupTeams(getReq.result);
+                        if (restored.length && !cupTeams.length) {
+                            cupTeams = restored;
+                            try {
+                                var json = JSON.stringify(restored);
+                                localStorage.setItem(CUP_TEAMS_KEY, json);
+                                localStorage.setItem('cricket_cup_teams_v1', json);
+                                localStorage.setItem('cricket_cup_teams_bak', json);
+                                sessionStorage.setItem(CUP_TEAMS_KEY, json);
+                            } catch(eSave) {}
+                            try { renderCupUI(); } catch(eRender) {}
+                        }
+                        try { db.close(); } catch(eClose) {}
+                    };
+                    getReq.onerror = function() { try { db.close(); } catch(eClose) {} };
+                } catch(eTx) { try { db.close(); } catch(eClose) {} }
+            };
+            req.onerror = function() { window.__cupTeamsIdbRestoreStarted = false; };
+        } catch(e) { window.__cupTeamsIdbRestoreStarted = false; }
+    }
     function ensureCupTeamsVisible() {
         try {
             if (!Array.isArray(cupTeams)) cupTeams = [];
-            // re-read storage if empty (race / late storage)
+            // Recover from device-local storage if the in-memory list is empty.
             if (!cupTeams.length) {
                 try {
-                    var raw = JSON.parse(localStorage.getItem(CUP_TEAMS_KEY) || localStorage.getItem('cricket_cup_teams_v1') || '[]');
-                    if (Array.isArray(raw) && raw.length) {
-                        cupTeams = raw.map(function(t){
-                            if (typeof t === 'string') return { name: t, players: [], logo: generateTeamLogo(t, usedLogoColors()) };
-                            return { name: t.name || 'Team', players: Array.isArray(t.players) ? t.players : [], logo: t.logo || generateTeamLogo(t.name || 'Team', usedLogoColors()) };
-                        });
-                    }
+                    var raw = localStorage.getItem(CUP_TEAMS_KEY) || localStorage.getItem('cricket_cup_teams_v1') || '';
+                    if (!raw) raw = sessionStorage.getItem(CUP_TEAMS_KEY) || '';
+                    var parsed = raw ? JSON.parse(raw) : [];
+                    if (Array.isArray(parsed) && parsed.length) cupTeams = normalizeOfflineCupTeams(parsed);
                 } catch(e2){}
             }
             renderCupUI();
+            // Last-resort device backup: IndexedDB, only when the faster stores are empty.
+            if (!cupTeams.length) restoreCupTeamsFromIndexedDB();
         } catch(e) { console.log('ensureCupTeamsVisible', e); }
     }
     if (document.readyState === 'loading') {
