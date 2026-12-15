@@ -621,6 +621,10 @@ body.theme-dark #page-tournament textarea{
   background:#1e293b !important;
 }
 
+
+/* Sponsor controls belong only to the Advertising subtab. */
+#cup-ui-settings-wrap #sponsor-names-settings { display: block; }
+#cup-ui-settings-wrap.hidden #sponsor-names-settings { display: none !important; }
 </style>
 
     <!-- Canvas Confetti for Animations -->
@@ -2622,7 +2626,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 <div class="cup-subtab-bar">
                     <button type="button" id="cup-subtab-teams" onclick="try{(window.setCupSubTab||setCupSubTab)('teams')}catch(e){console.log(e)}" class="cup-subtab is-active">Create Team</button>
                     <button type="button" id="cup-subtab-create" onclick="try{(window.setCupSubTab||setCupSubTab)('create')}catch(e){console.log(e)}" class="cup-subtab">Create Match</button>
-                    <button type="button" id="cup-subtab-ui" onclick="try{(window.setCupSubTab||setCupSubTab)('ui')}catch(e){console.log(e)}" class="cup-subtab">Advertise UI</button>
+                    <button type="button" id="cup-subtab-ui" onclick="try{(window.setCupSubTab||setCupSubTab)('ui')}catch(e){console.log(e)}" class="cup-subtab">Advertising</button>
                     <button type="button" id="cup-subtab-tournament" onclick="try{(window.setCupSubTab||setCupSubTab)('tournament')}catch(e){console.log(e)}" class="cup-subtab">Tournament</button>
                 </div>
                 <div id="cup-sub-teams" class="space-y-3">
@@ -2967,8 +2971,8 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
 
                     </div>
 
-                </div>
-                    
+                
+
                     <div id="sponsor-names-settings" class="border theme-border rounded-xl p-3 space-y-2 mt-3 theme-card">
                       <div class="text-sm font-black theme-text">Scoreboard sponsors</div>
                       <div class="text-[10px] theme-muted mb-1">Pick colour, font &amp; animation per sponsor</div>
@@ -3017,6 +3021,9 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                       
                       <button type="button" id="btn-save-sponsors" onclick="saveSponsorNames()" class="w-full bg-amber-600 text-white rounded-lg py-2 font-bold text-sm">Save sponsors</button>
                     </div>
+                </div>
+                    
+                    
 
                 <!-- /cup-ui-settings-wrap -->
 
@@ -16910,6 +16917,14 @@ function printHistoryMatch(){
     setTimeout(function(){ try { renderCupUI(); } catch(e){} }, 50);
     setTimeout(function(){ try { renderCupUI(); } catch(e){} }, 300);
     try { updateMatchDescHeader(); } catch(e){}
+
+    // Explicit public handlers for mobile/PWA inline controls.
+    window.cupAddTeam = cupAddTeam;
+    window.previewTeamImage = previewTeamImage;
+    window.cupEditTeamPlayers = cupEditTeamPlayers;
+    window.cupEditTeamImage = cupEditTeamImage;
+    window.cupRenameTeam = cupRenameTeam;
+    window.cupRemoveTeam = cupRemoveTeam;
 </script>
 
     <!-- Hidden scoreboard config fields (UI removed from Score; driven from Cup) -->
@@ -20276,6 +20291,8 @@ body[data-theme="dark"] #quickinfo-content .text-emerald-400 {
       alert("Saved " + names.length + " sponsors");
     } catch(e){ alert("Save failed: "+e.message); }
   }
+
+  window.saveSponsorNames = saveSponsorNames;
 
   function bind(){
     var btn = document.getElementById("btn-save-sponsors");
