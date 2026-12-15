@@ -3437,6 +3437,27 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 </div>
             </div>
 
+            <!-- Scoring controls — placed directly below the scoreboard -->
+            <div id="scoring-controls-panel" class="theme-panel border theme-border rounded-lg p-3 space-y-2 sticky-score-controls">
+                <div class="grid grid-cols-5 gap-2 text-center text-xs font-bold tracking-wider">
+                    <button onclick="recordDelivery(0, 'legal', false, 0)" class="score-btn bg-gradient-to-b from-slate-400 to-slate-600 text-white py-3 rounded-lg shadow-sm transition-all">Dot</button>
+                    <button onclick="promptDirWheel(1, 0)" class="score-btn bg-gradient-to-b from-blue-500 to-blue-700 text-white py-3 rounded-lg shadow-sm transition-all">1</button>
+                    <button onclick="promptDirWheel(2, 0)" class="score-btn bg-gradient-to-b from-blue-500 to-blue-700 text-white py-3 rounded-lg shadow-sm transition-all">2</button>
+                    <button onclick="promptDirWheel(3, 0)" class="score-btn bg-gradient-to-b from-blue-500 to-blue-700 text-white py-3 rounded-lg shadow-sm transition-all">3</button>
+                    <button onclick="promptDirWheel(4, 4)" class="score-btn bg-gradient-to-b from-emerald-400 to-emerald-600 text-white py-3 rounded-lg shadow-sm transition-all font-extrabold text-sm">4</button>
+                </div>
+                <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold tracking-wider">
+                    <button onclick="promptDirWheel(6, 6)" class="score-btn bg-gradient-to-b from-teal-400 to-teal-600 text-white py-3 rounded-lg shadow-sm transition-all font-extrabold text-sm">6</button>
+                    <button onclick="recordDelivery(1, 'wide', false, 0)" class="score-btn bg-gradient-to-b from-purple-400 to-purple-600 text-white py-3 rounded-lg normal-case shadow-sm transition-all">Wide</button>
+                    <button onclick="promptNoBall()" class="score-btn bg-gradient-to-b from-purple-400 to-purple-600 text-white py-3 rounded-lg normal-case shadow-sm transition-all">No Ball</button>
+                    <button type="button" onclick="promptLegBye()" class="score-btn bg-gradient-to-b from-fuchsia-400 to-fuchsia-700 text-white py-3 rounded-lg normal-case shadow-sm transition-all">Leg Bye</button>
+                </div>
+
+                <button onclick="initiateWicket()" class="score-btn w-full bg-gradient-to-b from-red-500 to-red-700 text-white font-black py-3 rounded-lg shadow-sm text-sm uppercase tracking-widest transition-all">
+                    💥 WICKET!
+                </button>
+            </div>
+
             <!-- Direction gel-button popup — same size as 1/2/4/6 -->
             <div id="dir-wheel-overlay" class="hidden fixed inset-0 z-[90] bg-black/60 flex items-center justify-center px-3 py-4" onclick="if(event.target===this)closeDirWheelWithoutZone()" style="padding-top: max(0.75rem, env(safe-area-inset-top)); padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
                 <div id="dir-wheel-panel" class="rounded-2xl p-3 shadow-2xl w-full max-w-[320px] select-none border border-white/20 max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()" style="touch-action:manipulation; background: linear-gradient(145deg, rgba(15,23,42,0.98), rgba(6,78,59,0.95));">
@@ -3493,26 +3514,6 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 </div>
             </div>
 
-            <!-- Input Controls — classic pad (hidden on match result screen) -->
-            <div id="scoring-controls-panel" class="theme-panel border theme-border rounded-lg p-3 space-y-2 sticky-score-controls">
-                <div class="grid grid-cols-5 gap-2 text-center text-xs font-bold tracking-wider">
-                    <button onclick="recordDelivery(0, 'legal', false, 0)" class="score-btn bg-gradient-to-b from-slate-400 to-slate-600 text-white py-3 rounded-lg shadow-sm transition-all">Dot</button>
-                    <button onclick="promptDirWheel(1, 0)" class="score-btn bg-gradient-to-b from-blue-500 to-blue-700 text-white py-3 rounded-lg shadow-sm transition-all">1</button>
-                    <button onclick="promptDirWheel(2, 0)" class="score-btn bg-gradient-to-b from-blue-500 to-blue-700 text-white py-3 rounded-lg shadow-sm transition-all">2</button>
-                    <button onclick="promptDirWheel(3, 0)" class="score-btn bg-gradient-to-b from-blue-500 to-blue-700 text-white py-3 rounded-lg shadow-sm transition-all">3</button>
-                    <button onclick="promptDirWheel(4, 4)" class="score-btn bg-gradient-to-b from-emerald-400 to-emerald-600 text-white py-3 rounded-lg shadow-sm transition-all font-extrabold text-sm">4</button>
-                </div>
-                <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold tracking-wider">
-                    <button onclick="promptDirWheel(6, 6)" class="score-btn bg-gradient-to-b from-teal-400 to-teal-600 text-white py-3 rounded-lg shadow-sm transition-all font-extrabold text-sm">6</button>
-                    <button onclick="recordDelivery(1, 'wide', false, 0)" class="score-btn bg-gradient-to-b from-purple-400 to-purple-600 text-white py-3 rounded-lg normal-case shadow-sm transition-all">Wide</button>
-                    <button onclick="promptNoBall()" class="score-btn bg-gradient-to-b from-purple-400 to-purple-600 text-white py-3 rounded-lg normal-case shadow-sm transition-all">No Ball</button>
-                    <button type="button" onclick="promptLegBye()" class="score-btn bg-gradient-to-b from-fuchsia-400 to-fuchsia-700 text-white py-3 rounded-lg normal-case shadow-sm transition-all">Leg Bye</button>
-                </div>
-
-                <button onclick="initiateWicket()" class="score-btn w-full bg-gradient-to-b from-red-500 to-red-700 text-white font-black py-3 rounded-lg shadow-sm text-sm uppercase tracking-widest transition-all">
-                    💥 WICKET!
-                </button>
-            </div>
             <!-- Secondary tools (scrollable; primary pad stays sticky above) -->
             <div id="scoring-tools-panel" class="theme-panel border theme-border rounded-lg p-2.5 space-y-2">
                 <div class="flex gap-2 items-stretch">
@@ -6262,40 +6263,22 @@ function cupEditTeamImage(idx) {
 
 
     function pinScoringPad(pin) {
+        // Keep the scoring pad in normal document flow directly below the scoreboard.
+        // Retain this function for legacy callers; it no longer reparents the pad.
         try {
-            try { localStorage.setItem('cricket_pad_pinned', pin ? '1' : '0'); } catch(eP){}
             var pad = document.getElementById('scoring-controls-panel');
-            if (!pad) return;
-            // Always allow pad visible on scoring page
-            try {
-              var ps = document.getElementById('page-scoring');
-              if (ps && !ps.classList.contains('hidden')) {
-                document.body.classList.add('scoring-page');
-                pad.style.display = '';
-              }
-            } catch(eVis){}
-            if (pin) {
-                if (!pad._homeParent) {
-                    pad._homeParent = pad.parentNode;
-                    pad._homeNext = pad.nextSibling;
-                }
-                if (pad.parentNode !== document.body) {
-                    document.body.appendChild(pad);
-                }
-                pad.classList.add('scoring-pad-pinned');
-                document.body.classList.add('scoring-active');
-                pad.style.display = '';
-            } else {
+            var ps = document.getElementById('page-scoring');
+            if (pad) {
                 pad.classList.remove('scoring-pad-pinned');
-                document.body.classList.remove('scoring-active');
-                if (pad._homeParent && pad.parentNode === document.body) {
-                    if (pad._homeNext && pad._homeNext.parentNode === pad._homeParent) {
-                        pad._homeParent.insertBefore(pad, pad._homeNext);
-                    } else {
-                        pad._homeParent.appendChild(pad);
-                    }
+                if (ps && !ps.classList.contains('hidden')) {
+                    pad.classList.remove('hidden');
+                    pad.style.display = 'block';
+                    pad.style.visibility = 'visible';
+                    pad.style.opacity = '1';
+                    pad.style.pointerEvents = 'auto';
                 }
             }
+            if (pin) document.body.classList.add('scoring-page', 'scoring-active');
         } catch(e) { console.log('pinScoringPad', e); }
     }
 
@@ -6392,14 +6375,7 @@ function switchTab(tabId) {
         if (tabId === 'scoring') {
             try { applyScoreDisplayFormat(); initDualScoreCardSwipe(); } catch(e){}
             try { updateYetToStartBanner(); updateMatchDescHeader(); updateInningsBanner(); } catch(e){}
-            if (!matchEnded) {
-                try {
-                    setTimeout(function() {
-                        var pad = document.getElementById('scoring-controls-panel');
-                        if (pad) pad.scrollIntoView({ block: 'end', behavior: 'smooth' });
-                    }, 200);
-                } catch(e) {}
-            }
+
         }
         
         try {
@@ -6722,16 +6698,6 @@ function switchTab(tabId) {
         } catch(eToss){ console.log('post-toss roster sync', eToss); }
         updateInningsBanner(); setSbSwipe(0); switchTab('scoring');
         try { saveMatchState(true); } catch(eS){}
-        // After toss → scoring, bring pad into view (keyboard / long forms can hide buttons)
-        try {
-            setTimeout(function() {
-                var pad = document.getElementById('scoring-controls-panel');
-                if (pad) {
-                    pad.scrollIntoView({ block: 'end', behavior: 'smooth' });
-                    try { window.scrollBy(0, 40); } catch(e2) {}
-                }
-            }, 400);
-        } catch(e) {}
         showModal({
             type: 'confirm',
             title: 'Reset Scoreboard?',
@@ -18911,23 +18877,14 @@ body:not(.scoring-active) #page-scoring:not(.hidden) + * #scoring-controls-panel
       var ps = document.getElementById('page-scoring');
       var pad = document.getElementById('scoring-controls-panel');
       if (!ps || !pad) return;
-      var on = !ps.classList.contains('hidden');
-      if (on) {
+      pad.classList.remove('scoring-pad-pinned');
+      if (!ps.classList.contains('hidden')) {
         document.body.classList.add('scoring-active', 'scoring-page');
-        pad.classList.add('scoring-pad-pinned');
         pad.classList.remove('hidden');
         pad.style.display = 'block';
         pad.style.visibility = 'visible';
         pad.style.opacity = '1';
         pad.style.pointerEvents = 'auto';
-        // Move to body for fixed positioning if needed
-        if (pad.parentNode !== document.body) {
-          if (!pad._homeParent) {
-            pad._homeParent = pad.parentNode;
-            pad._homeNext = pad.nextSibling;
-          }
-          document.body.appendChild(pad);
-        }
       }
     } catch(e){}
   }
@@ -20520,5 +20477,22 @@ body[data-theme="amazing"] .app-modal-card * { color:inherit; }
 }
 </style>
 
+
+<style id="score-controls-inline-layout">
+/* Approved layout adjustment: scoring keys flow directly below the scoreboard. */
+body.scoring-active:not(.match-result-active) #page-scoring #scoring-controls-panel,
+body.scoring-page #page-scoring #scoring-controls-panel,
+#page-scoring #scoring-controls-panel.scoring-pad-pinned {
+  position: static !important;
+  inset: auto !important; left: auto !important; right: auto !important;
+  top: auto !important; bottom: auto !important;
+  transform: none !important;
+  width: 100% !important; max-width: none !important;
+  margin: 0.65rem 0 0.5rem !important;
+  z-index: 1 !important; border-radius: 1rem !important;
+  box-sizing: border-box !important;
+}
+body.scoring-active #page-scoring { padding-bottom: 1rem !important; }
+</style>
 </body>
 </html>
