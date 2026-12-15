@@ -407,11 +407,11 @@ export default {
     {
       const p = url.pathname;
       const isScorer = (p === "/" || p === "/score" || p === "/index.html");
+      const isLegacyReactViewer = (p === "/live-react" || p === "/live-react.html");
       const isViewer = (
         p === "/live" ||
         p === "/live.html" ||
-        p === "/live-react" ||
-        p === "/live-react.html" ||
+        isLegacyReactViewer ||
         p === "/viewer" ||
         p === "/viewers" ||
         p === "/viewer.html"
@@ -420,7 +420,7 @@ export default {
         try {
           const tryPaths = isScorer
             ? ["/index.html"]
-            : ["/live-react.html"];
+            : (isLegacyReactViewer ? ["/live-react.html"] : ["/live-vanilla.html"]);
           for (const assetPath of tryPaths) {
             const res = await env.ASSETS.fetch("https://assets.local" + assetPath);
             if (res && res.status < 400) {
@@ -444,7 +444,7 @@ export default {
         return new Response(
           isScorer
             ? "Scorer missing: upload public/index.html"
-            : "Viewer missing: upload public/live-react.html",
+            : (isLegacyReactViewer ? "Viewer missing: upload public/live-react.html" : "Viewer missing: upload public/live-vanilla.html"),
           { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }
         );
       }
