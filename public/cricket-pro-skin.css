@@ -82,3 +82,70 @@ body{background-image:none!important}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #77cdb0!important;outline-offset:2px!important}
 @media(max-width:430px){.app-shell{padding:8px 9px 24px!important}#scoreboard-card{padding:12px!important}#scoring-controls-panel{padding:8px!important}#scoring-controls-panel .score-btn{min-height:44px!important}#page-tournament .cup-subtab-bar{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+/* === Cricket Pro v2: full scorer experience refresh === */
+:root{--cp-blue:#2463a6;--cp-cyan:#16a6c7;--cp-orange:#e98b24;--cp-red:#cf3947;--cp-purple:#7855b8;--cp-teal:#078b83}
+body{font-size:14px!important;line-height:1.45!important}
+.app-shell{max-width:1120px!important;padding:14px 18px 36px!important}
+.espn-header{min-height:108px!important;padding:18px 20px!important;border-radius:16px!important}
+#main-tabbar{display:flex!important;align-items:stretch!important;gap:7px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;scroll-snap-type:x proximity!important;padding:7px!important}
+#main-tabbar::-webkit-scrollbar{display:none!important}
+#main-tabbar button{flex:1 0 88px!important;min-width:72px!important;min-height:52px!important;flex-direction:column!important;gap:2px!important;border:1px solid transparent!important;border-radius:10px!important;font-size:11px!important;scroll-snap-align:start!important;transition:background .18s ease,transform .18s ease!important}
+#main-tabbar button span:first-child{font-size:17px!important;line-height:1.15!important}
+#main-tabbar button[aria-selected="true"]{background:#e5f5ef!important;color:#087b5c!important;border-color:#b6e5d4!important;box-shadow:inset 0 -3px 0 #07966f!important}
+#main-tabbar button:active{transform:scale(.97)!important}
+#page-tournament,#page-toss,#page-scoring,#page-stats,#page-rankings,#page-history,#page-quickinfo{animation:cp-enter .22s ease both}
+@keyframes cp-enter{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+#page-tournament .cup-hero,#page-quickinfo .qi-hero,#page-history .history-pro-hero{padding:20px!important;border-radius:16px!important}
+#page-tournament .theme-panel,#page-toss .theme-panel,#page-stats .theme-panel,#page-rankings .theme-panel,#page-history .theme-panel,#page-players .theme-panel,#page-quickinfo .theme-panel,#page-livefeed .theme-panel,#page-reports .theme-panel{padding:16px!important;margin-bottom:12px!important}
+#page-tournament .cup-subtab-bar{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#page-tournament .cup-subtab{padding:10px 6px!important;font-size:11px!important;letter-spacing:.01em!important}
+#page-scoring{gap:14px!important}
+#page-scoring #sb-result-wrap{border-radius:16px!important}
+#scoreboard-card{min-height:250px!important;padding:20px!important;border-radius:16px!important}
+#scoreboard-card #current-run-rate{font-size:22px!important;letter-spacing:-.02em!important}
+#scoreboard-card #target-display{font-size:18px!important}
+#scoreboard-card #striker-card,#scoreboard-card #bowler-card{padding:12px!important}
+#scoring-controls-panel{position:relative!important;top:auto!important;bottom:auto!important;padding:14px!important;border-radius:16px!important;display:flex!important;flex-direction:column!important;gap:10px!important}
+#scoring-controls-panel .grid{gap:9px!important}
+#scoring-controls-panel .score-btn,#scoring-controls-panel button{min-height:54px!important;border:0!important;border-radius:12px!important;font-size:14px!important;letter-spacing:.01em!important;box-shadow:0 3px 0 rgba(18,38,58,.12),0 5px 12px rgba(18,38,58,.07)!important;transition:transform .12s ease,filter .12s ease!important}
+#scoring-controls-panel .score-btn:active,#scoring-controls-panel button:active{transform:translateY(2px) scale(.98)!important;filter:brightness(.96)!important}
+#scoring-controls-panel button[onclick*="recordDelivery(0"]{background:#e8edf2!important;color:#53677a!important;border:1px solid #d5dee6!important}
+#scoring-controls-panel button[onclick*="promptDirWheel(1"],#scoring-controls-panel button[onclick*="promptDirWheel(2"],#scoring-controls-panel button[onclick*="promptDirWheel(3"]{background:linear-gradient(145deg,#e5f1ff,#cfe3fb)!important;color:#15558e!important;border:1px solid #b8d3f1!important}
+#scoring-controls-panel button[onclick*="promptDirWheel(4"]{background:linear-gradient(145deg,#0ca678,#07835e)!important;color:#fff!important;border:1px solid #087b5c!important}
+#scoring-controls-panel button[onclick*="promptDirWheel(6"]{background:linear-gradient(145deg,#ffc247,#ed951e)!important;color:#4b2a00!important;border:1px solid #e99b25!important}
+#scoring-controls-panel button[onclick*="wide"],#scoring-controls-panel button[onclick*="promptNoBall"]{background:linear-gradient(145deg,#eee8ff,#ddd1ff)!important;color:#62419d!important;border:1px solid #d0c0f5!important}
+#scoring-controls-panel button[onclick*="promptLegBye"]{background:linear-gradient(145deg,#ffe8f3,#ffd2e7)!important;color:#a32d69!important;border:1px solid #f3c0d9!important}
+#scoring-controls-panel button[onclick*="initiateWicket"]{background:linear-gradient(145deg,#e94b56,#bd2636)!important;color:#fff!important;border:1px solid #b52332!important}
+#scoring-controls-panel button[onclick*="undo"],#scoring-controls-panel button[onclick*="Undo"]{background:#fff4e5!important;color:#9a5a0b!important;border:1px solid #f2d5a9!important}
+#page-scoring .sticky-score-controls{z-index:2!important}
+#page-stats .stats-team-card,#page-rankings #rankings-orange-full,#page-rankings #rankings-purple-full{margin-bottom:14px!important}
+#page-stats .stats-team-head{padding:12px 14px!important}
+.stats-table th,.stats-table td{padding:10px 8px!important}
+#page-rankings .rank-tab-active,#page-rankings .rank-tab-inactive{min-height:44px!important;border-radius:10px!important;font-size:12px!important}
+#page-history .history-toolbar{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+#page-history .history-action{min-height:40px!important;padding:9px 13px!important}
+#page-tournament button,#page-toss button,#page-stats button,#page-rankings button,#page-history button,#page-players button,#page-quickinfo button{min-height:40px}
+#page-tournament button:active,#page-toss button:active,#page-stats button:active,#page-rankings button:active,#page-history button:active{transform:translateY(1px)!important}
+@media(max-width:600px){
+ .app-shell{padding:8px 9px 96px!important}
+ #main-tabbar{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;top:auto!important;z-index:1200!important;margin:0!important;justify-content:flex-start!important;overflow-x:auto!important;background:rgba(255,255,255,.96)!important;backdrop-filter:blur(14px)!important;border:1px solid #d9e2e9!important;border-radius:15px!important;box-shadow:0 8px 28px rgba(16,38,60,.18)!important}
+ #main-tabbar button{flex:1 0 54px!important;min-width:54px!important;min-height:52px!important;padding:5px 2px!important;font-size:9px!important}
+ #main-tabbar button span:first-child{font-size:16px!important}
+ #page-tournament .cup-subtab-bar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #page-tournament .cup-subtab{font-size:11px!important}
+ #scoreboard-card{padding:13px!important}
+ #scoring-controls-panel{padding:10px!important}
+ #scoring-controls-panel .grid{gap:6px!important}
+ #scoring-controls-panel .score-btn,#scoring-controls-panel button{min-height:49px!important;font-size:13px!important}
+}
+@media(min-width:900px){
+ .app-shell{padding:18px 24px 40px!important}
+ #main-tabbar{position:sticky!important;top:8px!important}
+ #page-scoring{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);align-items:start;column-gap:16px}
+ #page-scoring>#scoring-controls-panel{grid-column:2;grid-row:1 / span 4;position:sticky!important;top:84px!important}
+ #page-scoring>#sb-result-wrap{grid-column:1;grid-row:2}
+ #page-scoring>#scorer-viewers-badge{grid-column:1;grid-row:1}
+}
+@media(prefers-reduced-motion:reduce){#page-tournament,#page-toss,#page-scoring,#page-stats,#page-rankings,#page-history,#page-quickinfo{animation:none!important}}
