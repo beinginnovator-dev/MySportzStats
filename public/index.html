@@ -11921,16 +11921,16 @@ function collectQuickInfoData() {
         var list = fowList || [];
         if (!list.length) return '<p class="italic text-slate-500 text-sm py-2">No wickets fell</p>';
         // Mobile-first: full width, no horizontal scroll. Compact columns.
-        var html = '<div class="rounded-xl border border-slate-200 bg-white overflow-hidden w-full">';
-        html += '<table class="w-full border-collapse" style="table-layout:fixed;width:100%;font-size:11px">';
+        var html = '<div class="history-fow-table-wrap rounded-xl border border-slate-200 bg-white">';
+        html += '<table class="history-fow-table" style="table-layout:fixed;width:600px;min-width:600px;font-size:11px">';
         html += '<colgroup>'
-            + '<col style="width:6%">'
-            + '<col style="width:22%">'
-            + '<col style="width:10%">'
-            + '<col style="width:24%">'
-            + '<col style="width:18%">'
-            + '<col style="width:10%">'
-            + '<col style="width:10%">'
+            + '<col style="width:34px">'
+            + '<col style="width:108px">'
+            + '<col style="width:42px">'
+            + '<col style="width:155px">'
+            + '<col style="width:105px">'
+            + '<col style="width:58px">'
+            + '<col style="width:98px">'
             + '</colgroup>';
         html += '<thead><tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0">'
             + '<th style="padding:6px 2px;text-align:left;font-size:9px;font-weight:800;color:#64748b;text-transform:uppercase">#</th>'
@@ -13290,13 +13290,13 @@ function printHistoryMatch(){
                 else if (labStr === '4') colorClass = 'bg-emerald-500';
                 else if (labStr === '6') colorClass = 'bg-purple-600';
                 else if (labStr === 'WD' || labStr === 'NB') colorClass = 'bg-amber-500';
-                return '<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white ' + colorClass + ' shrink-0">' + labStr + '</span>';
+                return '<span class="history-over-chip rounded-full text-xs font-bold text-white ' + colorClass + '" style="display:inline-flex;flex:0 0 32px;width:32px;height:32px;align-items:center;justify-content:center;white-space:nowrap">' + labStr + '</span>';
             }).join('');
-            return '<div class="theme-card border theme-border rounded-lg p-3">' +
-                '<div class="flex justify-between items-center mb-2">' +
+            return '<div class="history-over-card theme-card border theme-border rounded-lg p-3" style="width:100%;min-width:0">' +
+                '<div style="display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">' +
                 '<p class="text-sm font-bold theme-text">Inn ' + g.innings + ' • Over ' + g.overNum + '</p>' +
                 '<p class="text-xs theme-muted">' + (g.bowler || '—') + ' — <span class="font-bold theme-text">' + totalRuns + ' runs</span></p>' +
-                '</div><div class="flex gap-2 overflow-x-auto pb-1">' + chips + '</div></div>';
+                '</div><div class="history-over-chips" style="display:flex;flex-flow:row nowrap;align-items:center;gap:8px;width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:2px 0 6px">' + chips + '</div></div>';
         }).join('');
     }
     function renderOverByOverFeed() {
@@ -20529,112 +20529,83 @@ body[data-theme="amazing"] .app-modal-card * { color:inherit; }
 </style>
 
 
-<style id="mysportz-history-layout-compact-2026-12-15">
-/* Compact history scorecards: use the modal width instead of forcing oversized tables. */
-#history-detail-content table.stats-table,
-#history-detail-content table.history-scorecard-table,
-#history-detail-content table.fow-table,
-#history-detail-content table:has(#fow-rows) {
-  width:100%!important;
-  min-width:0!important;
-  max-width:100%!important;
-  table-layout:fixed!important;
-  border-collapse:collapse!important;
+<style id="mysportz-history-final-layout-2026-12-15">
+/* History scorecard: compact fixed column grid with a small horizontal scroll only when needed. */
+#history-detail-content .history-scorecard-table-wrap {
+  width:100%!important; max-width:100%!important; overflow-x:auto!important;
+  overflow-y:hidden!important; -webkit-overflow-scrolling:touch!important;
 }
-#history-detail-content .overflow-x-auto:has(table.fow-table),
-#history-detail-content .overflow-x-auto:has(#fow-rows) {
-  width:100%!important;
-  max-width:100%!important;
-  overflow-x:auto!important;
-  -webkit-overflow-scrolling:touch;
+#history-detail-content table.history-scorecard-table {
+  width:620px!important; min-width:620px!important; max-width:none!important;
+  table-layout:fixed!important; border-collapse:collapse!important;
 }
-#history-detail-content table.fow-table th,
-#history-detail-content table.fow-table td,
-#history-detail-content table:has(#fow-rows) th,
-#history-detail-content table:has(#fow-rows) td {
-  box-sizing:border-box!important;
-  padding:7px 5px!important;
-  font-size:11px!important;
-  line-height:1.25!important;
-  min-width:0!important;
-  width:auto!important;
-  white-space:normal!important;
-  word-break:normal!important;
-  overflow-wrap:normal!important;
-  vertical-align:middle!important;
+#history-detail-content table.history-scorecard-table td,
+#history-detail-content table.history-scorecard-table th {
+  box-sizing:border-box!important; padding:6px 7px!important;
+  white-space:nowrap!important; word-break:normal!important; overflow-wrap:normal!important;
+  line-height:1.25!important; vertical-align:middle!important;
 }
-#history-detail-content table.fow-table th:nth-child(1),
-#history-detail-content table.fow-table td:nth-child(1),
-#history-detail-content table:has(#fow-rows) th:nth-child(1),
-#history-detail-content table:has(#fow-rows) td:nth-child(1) { width:7%!important; }
-#history-detail-content table.fow-table th:nth-child(2),
-#history-detail-content table.fow-table td:nth-child(2),
-#history-detail-content table:has(#fow-rows) th:nth-child(2),
-#history-detail-content table:has(#fow-rows) td:nth-child(2) { width:8%!important; text-align:center!important; }
-#history-detail-content table.fow-table th:nth-child(3),
-#history-detail-content table.fow-table td:nth-child(3),
-#history-detail-content table:has(#fow-rows) th:nth-child(3),
-#history-detail-content table:has(#fow-rows) td:nth-child(3) {
-  width:23%!important; white-space:nowrap!important; overflow-wrap:normal!important;
-}
-#history-detail-content table.fow-table th:nth-child(4),
-#history-detail-content table.fow-table td:nth-child(4),
-#history-detail-content table:has(#fow-rows) th:nth-child(4),
-#history-detail-content table:has(#fow-rows) td:nth-child(4) { width:25%!important; overflow-wrap:anywhere!important; }
-#history-detail-content table.fow-table th:nth-child(5),
-#history-detail-content table.fow-table td:nth-child(5),
-#history-detail-content table:has(#fow-rows) th:nth-child(5),
-#history-detail-content table:has(#fow-rows) td:nth-child(5) { width:17%!important; overflow-wrap:anywhere!important; }
-#history-detail-content table.fow-table th:nth-child(6),
-#history-detail-content table.fow-table td:nth-child(6),
-#history-detail-content table:has(#fow-rows) th:nth-child(6),
-#history-detail-content table:has(#fow-rows) td:nth-child(6) { width:9%!important; text-align:center!important; }
-#history-detail-content table.fow-table th:nth-child(7),
-#history-detail-content table.fow-table td:nth-child(7),
-#history-detail-content table:has(#fow-rows) th:nth-child(7),
-#history-detail-content table:has(#fow-rows) td:nth-child(7) { width:11%!important; text-align:center!important; }
+#history-detail-content table.history-scorecard-table td:first-child,
+#history-detail-content table.history-scorecard-table th:first-child { width:150px!important; min-width:150px!important; }
+#history-detail-content table.history-scorecard-table td:nth-child(2),
+#history-detail-content table.history-scorecard-table th:nth-child(2),
+#history-detail-content table.history-scorecard-table td:nth-child(3),
+#history-detail-content table.history-scorecard-table th:nth-child(3),
+#history-detail-content table.history-scorecard-table td:nth-child(4),
+#history-detail-content table.history-scorecard-table th:nth-child(4),
+#history-detail-content table.history-scorecard-table td:nth-child(5),
+#history-detail-content table.history-scorecard-table th:nth-child(5),
+#history-detail-content table.history-scorecard-table td:nth-child(6),
+#history-detail-content table.history-scorecard-table th:nth-child(6) { width:58px!important; min-width:58px!important; text-align:center!important; }
+#history-detail-content table.history-scorecard-table td:nth-child(7),
+#history-detail-content table.history-scorecard-table th:nth-child(7) { width:130px!important; min-width:130px!important; }
 
-/* Batting/bowling tables: no artificial 620–850px minimum width or oversized name column. */
-#history-detail-content table.stats-table th,
-#history-detail-content table.stats-table td,
-#history-detail-content table.history-scorecard-table th,
-#history-detail-content table.history-scorecard-table td {
-  box-sizing:border-box!important;
-  padding:7px 5px!important;
-  min-width:0!important;
-  white-space:nowrap!important;
-  word-break:normal!important;
-  overflow-wrap:normal!important;
-  vertical-align:middle!important;
+/* Fall of wickets: all seven columns are present; scroll the compact 600px table on narrow screens. */
+#history-detail-content .history-fow-table-wrap {
+  display:block!important; width:100%!important; max-width:100%!important;
+  overflow-x:auto!important; overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch!important; border-radius:12px;
 }
-#history-detail-content table.stats-table th:first-child,
-#history-detail-content table.stats-table td:first-child,
-#history-detail-content table.history-scorecard-table th:first-child,
-#history-detail-content table.history-scorecard-table td:first-child {
-  width:38%!important;
-  min-width:108px!important;
-  white-space:nowrap!important;
-  overflow-wrap:normal!important;
+#history-detail-content table.history-fow-table {
+  width:600px!important; min-width:600px!important; max-width:none!important;
+  table-layout:fixed!important; border-collapse:collapse!important;
 }
-#history-detail-content table.stats-table th:not(:first-child),
-#history-detail-content table.stats-table td:not(:first-child),
-#history-detail-content table.history-scorecard-table th:not(:first-child),
-#history-detail-content table.history-scorecard-table td:not(:first-child) {
-  text-align:center!important;
+#history-detail-content table.history-fow-table th,
+#history-detail-content table.history-fow-table td {
+  box-sizing:border-box!important; padding:7px 6px!important;
+  font-size:11px!important; line-height:1.25!important; vertical-align:middle!important;
+  white-space:normal!important; word-break:normal!important; overflow-wrap:anywhere!important;
 }
+#history-detail-content table.history-fow-table th:nth-child(1),
+#history-detail-content table.history-fow-table td:nth-child(1) { width:34px!important; }
+#history-detail-content table.history-fow-table th:nth-child(2),
+#history-detail-content table.history-fow-table td:nth-child(2) { width:108px!important; }
+#history-detail-content table.history-fow-table th:nth-child(3),
+#history-detail-content table.history-fow-table td:nth-child(3) { width:42px!important; text-align:center!important; white-space:nowrap!important; }
+#history-detail-content table.history-fow-table th:nth-child(4),
+#history-detail-content table.history-fow-table td:nth-child(4) { width:155px!important; }
+#history-detail-content table.history-fow-table th:nth-child(5),
+#history-detail-content table.history-fow-table td:nth-child(5) { width:105px!important; }
+#history-detail-content table.history-fow-table th:nth-child(6),
+#history-detail-content table.history-fow-table td:nth-child(6) { width:58px!important; text-align:center!important; white-space:nowrap!important; }
+#history-detail-content table.history-fow-table th:nth-child(7),
+#history-detail-content table.history-fow-table td:nth-child(7) { width:98px!important; text-align:right!important; white-space:nowrap!important; }
 
-/* Keep the ball-by-ball summary chips in one horizontal row. */
-#history-detail-content #over-feed-list { height:auto!important; min-height:0!important; }
-#history-detail-content #over-feed-list .flex.gap-2 {
+/* The history detail uses generated markup, not #over-feed-list. Keep ball chips in one row. */
+#history-detail-content .history-over-card { width:100%; min-width:0; }
+#history-detail-content .history-over-chips {
   display:flex!important; flex-direction:row!important; flex-wrap:nowrap!important;
   align-items:center!important; justify-content:flex-start!important;
-  width:100%!important; overflow-x:auto!important; overflow-y:hidden!important;
-  white-space:nowrap!important; gap:8px!important;
+  gap:8px!important; width:100%!important; min-width:0!important;
+  overflow-x:auto!important; overflow-y:hidden!important;
+  white-space:nowrap!important; padding:2px 0 6px!important;
+  -webkit-overflow-scrolling:touch!important;
 }
-#history-detail-content #over-feed-list .flex.gap-2 > span {
+#history-detail-content .history-over-chip {
   display:inline-flex!important; flex:0 0 32px!important;
   width:32px!important; min-width:32px!important; height:32px!important;
   align-items:center!important; justify-content:center!important;
+  white-space:nowrap!important;
 }
 </style>
 
