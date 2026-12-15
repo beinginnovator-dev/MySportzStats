@@ -2645,7 +2645,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 </div>
                 <div>
                     <label class="text-xs theme-muted font-semibold block mb-1">Match Type</label>
-                    <select id="cup-match-type" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="try{updateMatchDescHeader(); saveCupMatchForm();}catch(e){}">
+                    <select id="cup-match-type" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="try{updateMatchDescHeader();}catch(e){}">
                         <option value="normal">Group Match</option>
                         <option value="knockout">Knockout</option>
                         <option value="quarter">Quarterfinal</option>
@@ -4589,7 +4589,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 if (usedIds[id]) id = 'team_' + Date.now() + '_' + Math.random().toString(36).slice(2,10);
                 usedIds[id] = true;
                 var squad = (Array.isArray(t.players) ? t.players : []).map(function(p){ return normalizeCupPlayer(p); })
-                    .filter(function(p){ return p.name && !/^Player\\s*\\d+/i.test(p.name); }).slice(0,20);
+                    .filter(function(p){ return p.name && !/^Player\s*\d+/i.test(p.name); }).slice(0,20);
                 return {
                     id: id,
                     name: String(t.name || 'Team').trim(),
