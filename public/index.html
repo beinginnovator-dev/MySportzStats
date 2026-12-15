@@ -20599,5 +20599,79 @@ body[data-theme="amazing"] .app-modal-card * { color:inherit; }
 })();
 </script>
 
+
+<style id="v106-overlay-navigation-fix">
+/* Full-screen dialog backdrops must not swallow navigation taps.
+   Keep each dialog's actual content panel interactive. */
+#app-modal,
+#history-detail-modal,
+#dir-wheel-overlay,
+#v94-whatsnew-ov,
+#float-ad-overlay {
+  pointer-events: none !important;
+}
+#app-modal > .app-modal-card,
+#history-detail-modal > div,
+#dir-wheel-panel,
+#v94-whatsnew,
+#float-ad-card {
+  pointer-events: auto !important;
+}
+/* Keep the main navigation above app content even while a modal is open. */
+#main-tabbar,
+#main-tabbar button,
+.espn-tabbar,
+.espn-tabbar button {
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 1000001 !important;
+  touch-action: manipulation !important;
+}
+</style>
+<script id="v106-overlay-navigation-fix-js">
+(function () {
+  function makeBackdropsClickThrough() {
+    var ids = ['app-modal', 'history-detail-modal', 'dir-wheel-overlay',
+               'v94-whatsnew-ov', 'float-ad-overlay'];
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.pointerEvents = 'none';
+    });
+    ['app-modal', 'history-detail-modal', 'dir-wheel-overlay',
+     'v94-whatsnew', 'float-ad-card'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.pointerEvents = 'auto';
+    });
+  }
+  function restoreNavigationLayer() {
+    var bar = document.getElementById('main-tabbar');
+    if (bar) {
+      bar.style.setProperty('pointer-events', 'auto', 'important');
+      bar.style.setProperty('z-index', '1000001', 'important');
+      bar.querySelectorAll('button').forEach(function (b) {
+        b.style.setProperty('pointer-events', 'auto', 'important');
+      });
+    }
+  }
+  function boot() {
+    makeBackdropsClickThrough();
+    restoreNavigationLayer();
+    // Re-apply after existing UI scripts or overlays update their styles.
+    document.addEventListener('click', function () {
+      makeBackdropsClickThrough();
+      restoreNavigationLayer();
+    }, true);
+    document.addEventListener('touchstart', function () {
+      makeBackdropsClickThrough();
+      restoreNavigationLayer();
+    }, true);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+})();
+</script>
 </body>
 </html>
