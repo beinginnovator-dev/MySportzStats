@@ -115,7 +115,10 @@
             ((typeof totalBalls !== 'undefined') && (totalBalls|0) > 0) ||
             ((typeof totalScore !== 'undefined') && (totalScore|0) > 0);
           if (live && typeof switchTab === 'function') {
-            switchTab('scoring');
+            var lastTab = '';
+            try { lastTab = localStorage.getItem('cricket_last_tab') || ''; } catch(e){}
+            if (lastTab) switchTab(lastTab);
+            else switchTab('scoring');
             if (typeof pinScoringPad === 'function') pinScoringPad(false);
           }
         } catch (e6) {}
@@ -6065,12 +6068,12 @@ function cupEditTeamImage(idx) {
         updateInningsBanner();
         updateView();
 
-        // CRITICAL: return to Score page mid-match (not Cup)
+        // Restore last user page instead of forcing Score
         try {
-            if (tossWinnerTeam && !matchEnded) {
-                switchTab('scoring');
-                pinScoringPad(false);
-            } else if (matchEnded) {
+            var lastTab = localStorage.getItem('cricket_last_tab') || '';
+            if (lastTab && typeof switchTab === 'function') {
+                switchTab(lastTab);
+            } else if (tossWinnerTeam && !matchEnded) {
                 switchTab('scoring');
             }
         } catch(eTab){}
@@ -16650,22 +16653,17 @@ function printHistoryMatch(){
     document.addEventListener('visibilitychange', function() {
         if (document.visibilityState === 'hidden') persistMatchNow();
         else {
-            // Returning to app: keep Score page + live totals
+            // Returning to app: restore last page the user was on
             try {
-                if (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0 || matchEnded) {
+                var lastTab = localStorage.getItem('cricket_last_tab') || '';
+                if (lastTab && typeof switchTab === 'function') {
+                    switchTab(lastTab);
+                    try { updateView(); } catch(e){}
+                } else if (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0 || matchEnded) {
                     switchTab('scoring');
                     if (matchEnded) { try { showWinnerOverlay(); pinScoringPad(false); } catch(eO){} }
                     else pinScoringPad(false);
                     updateView();
-                } else {
-                    var ok = loadMatchState();
-                    if (ok) {
-                        restoreUIFromState();
-                        if (tossWinnerTeam || (totalBalls|0) > 0) {
-                            switchTab('scoring');
-                            pinScoringPad(false);
-                        }
-                    }
                 }
             } catch(eVis){}
         }
