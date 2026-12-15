@@ -4287,7 +4287,9 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 mutated = true;
                 return { name: t, players: [], logo: generateTeamLogo(t) };
             }
-            var o = { name: t.name || 'Team', players: Array.isArray(t.players) ? t.players : [], logo: t.logo || null, image: t.image || null };
+            var playersCopy = [];
+            try { playersCopy = JSON.parse(JSON.stringify(Array.isArray(t.players) ? t.players : [])); } catch(eC){ playersCopy = []; }
+            var o = { id: t.id || ('team_' + Date.now() + '_' + Math.random().toString(36).slice(2,8)), name: t.name || 'Team', players: playersCopy, logo: t.logo || null, image: t.image || null };
             if (!o.logo) { o.logo = generateTeamLogo(o.name); mutated = true; }
             return o;
         });
@@ -4580,11 +4582,34 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
 
     function saveCupTeams() {
         try {
-            var json = JSON.stringify(cupTeams || []);
+            // Always deep-clone before persist so no shared refs survive
+            var safe = (cupTeams || []).map(function(t) {
+                return {
+                    id: t.id || ('team_' + Date.now() + '_' + Math.random().toString(36).slice(2,8)),
+                    name: t.name || 'Team',
+                    players: JSON.parse(JSON.stringify(t.players || [])),
+                    logo: t.logo || null,
+                    image: t.image || null
+                };
+            });
+            cupTeams = safe;
+            var json = JSON.stringify(safe);
             localStorage.setItem(CUP_TEAMS_KEY, json);
             localStorage.setItem('cricket_cup_teams_v1', json);
             localStorage.setItem('cricket_cup_teams_bak', json);
             try { sessionStorage.setItem(CUP_TEAMS_KEY, json); } catch(eS){}
+            // IndexedDB backup for reliability
+            try {
+                if (window.indexedDB) {
+                    var req = indexedDB.open('MySportzStatsDB', 1);
+                    req.onupgradeneeded = function(e){ e.target.result.createObjectStore('teams'); };
+                    req.onsuccess = function(e){
+                        var db = e.target.result;
+                        var tx = db.transaction('teams', 'readwrite');
+                        tx.objectStore('teams').put(safe, 'cupTeams');
+                    };
+                }
+            } catch(eIdb){}
         } catch(e){
             console.log('saveCupTeams failed', e);
         }
@@ -4888,7 +4913,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
         var imgInput = document.getElementById('cup-new-team-image');
         var imageData = window.__pendingTeamImage || null;
         var playersClone = JSON.parse(JSON.stringify(players || []));
-        cupTeams.push({ name: name, players: playersClone, logo: generateTeamLogo(name, usedLogoColors()), image: imageData });
+        cupTeams.push({ id: 'team_' + Date.now() + '_' + Math.random().toString(36).slice(2,8), name: name, players: playersClone, logo: generateTeamLogo(name, usedLogoColors()), image: imageData });
         window.__pendingTeamImage = null;
         if (imgInput) imgInput.value = '';
         var prev = document.getElementById('cup-team-image-preview'); if (prev) prev.classList.add('hidden');
@@ -5087,7 +5112,7 @@ function cupEditTeamImage(idx) {
                         arm: ((row.querySelector('.cp-arm') || {}).value || 'right')
                     });
                 });
-                t.players = out;
+                t.players = JSON.parse(JSON.stringify(out || []));
                 saveCupTeams();
                 renderCupUI();
                 try { cupLoadSelectedRosters(); } catch (e) {}
