@@ -426,7 +426,7 @@ export default {
             if (res && res.status < 400) {
               let html = await res.text();
               if (isScorer) {
-                html = html.replace("</body>", '<link rel="stylesheet" href="/simple-skin.css?v=1"></body>');
+                html = html.replace("</body>", '<link rel="stylesheet" href="/simple-skin.css?v=2"></body>');
               }
               return new Response(html, {
                 status: 200,
