@@ -20534,5 +20534,67 @@ body[data-theme="amazing"] .app-modal-card * { color:inherit; }
 }
 </style>
 
+
+<script id="v69-main-tab-recovery">
+(function () {
+  if (window.__v69MainTabRecovery) return;
+  window.__v69MainTabRecovery = true;
+  var pageIds = ['tournament','toss','scoring','stats','rankings','players','history','reports','quickinfo','livefeed'];
+  function activate(id) {
+    if (pageIds.indexOf(id) < 0) return;
+    try { localStorage.setItem('cricket_last_tab', id); } catch (e) {}
+    // Run the original navigation logic first so its page-specific refreshes remain intact.
+    try {
+      if (typeof window.switchTab === 'function') window.switchTab(id);
+      else if (typeof switchTab === 'function') switchTab(id);
+    } catch (e) { console.warn('Original tab switch failed; applying visibility recovery.', e); }
+    // Enforce the selected page's visibility even if an older handler throws.
+    pageIds.forEach(function (name) {
+      var page = document.getElementById('page-' + name);
+      if (!page) return;
+      var active = name === id;
+      page.classList.toggle('hidden', !active);
+      page.style.display = active ? (name === 'scoring' ? 'flex' : 'block') : 'none';
+      page.style.visibility = active ? 'visible' : 'hidden';
+      page.style.opacity = active ? '1' : '0';
+      page.style.pointerEvents = active ? 'auto' : 'none';
+    });
+    document.querySelectorAll('#main-tabbar button[data-tab], #main-tabbar button[id^="tab-"]').forEach(function (btn) {
+      var name = btn.getAttribute('data-tab') || (btn.id || '').replace(/^tab-/, '');
+      btn.classList.toggle('espn-tab-active', name === id);
+      btn.classList.toggle('espn-tab-inactive', name !== id);
+      btn.style.pointerEvents = 'auto';
+    });
+    if (id === 'scoring') {
+      document.body.classList.add('scoring-active');
+      document.body.classList.add('scoring-page');
+      try { if (typeof updateView === 'function') updateView(); } catch (e) {}
+    } else {
+      document.body.classList.remove('scoring-active');
+      document.body.classList.remove('scoring-page');
+      try { if (typeof pinScoringPad === 'function') pinScoringPad(false); } catch (e) {}
+    }
+    if (id === 'tournament') {
+      try { if (typeof setCupSubTab === 'function') setCupSubTab('teams'); } catch (e) {}
+    }
+    if (id === 'history') {
+      try { if (typeof renderHistory === 'function') renderHistory(); } catch (e) {}
+    }
+  }
+  document.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest
+      ? event.target.closest('#main-tabbar button[data-tab], #main-tabbar button[id^="tab-"]')
+      : null;
+    if (!button) return;
+    var id = button.getAttribute('data-tab') || (button.id || '').replace(/^tab-/, '');
+    if (pageIds.indexOf(id) < 0) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    activate(id);
+  }, true);
+  window.__activateMainTab = activate;
+})();
+</script>
+
 </body>
 </html>
