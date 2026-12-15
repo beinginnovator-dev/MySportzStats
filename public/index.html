@@ -20616,5 +20616,71 @@ body.scoring-page #page-scoring #scoring-controls-panel,
 }
 body.scoring-active #page-scoring { padding-bottom: 1rem !important; }
 </style>
+
+<style id="history-mobile-table-layout-fix-2026-12-15">
+/* Keep player names and numeric columns readable on mobile: scroll tables instead of crushing columns. */
+#history-detail-content,
+#history-detail-content .history-scorecard-table-wrap,
+#history-detail-content .overflow-x-auto,
+#page-stats .history-scorecard-table-wrap,
+#page-stats .overflow-x-auto,
+#page-history .history-scorecard-table-wrap,
+#page-history .overflow-x-auto { min-width:0!important; max-width:100%!important; }
+#history-detail-content .history-scorecard-table-wrap,
+#history-detail-content .overflow-x-auto,
+#page-stats .history-scorecard-table-wrap,
+#page-stats .overflow-x-auto,
+#page-history .history-scorecard-table-wrap,
+#page-history .overflow-x-auto {
+ display:block!important; width:100%!important; overflow-x:auto!important; overflow-y:hidden!important;
+ -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain;
+}
+#history-detail-content table,
+#page-stats table.history-scorecard-table,
+#page-history table.history-scorecard-table {
+ width:max-content!important; min-width:760px!important; max-width:none!important; table-layout:auto!important;
+}
+#history-detail-content table.history-scorecard-table,
+#page-stats table.history-scorecard-table,
+#page-history table.history-scorecard-table { min-width:820px!important; }
+#history-detail-content table.stats-table,
+#history-detail-content table.fow-table,
+#history-detail-content table:has(#fow-rows) { min-width:850px!important; }
+#history-detail-content table th,
+#history-detail-content table td,
+#page-stats table.history-scorecard-table th,
+#page-stats table.history-scorecard-table td,
+#page-history table.history-scorecard-table th,
+#page-history table.history-scorecard-table td {
+ white-space:nowrap!important; word-break:normal!important; overflow-wrap:normal!important;
+ vertical-align:middle; min-width:54px;
+}
+#history-detail-content table.history-scorecard-table th:first-child,
+#history-detail-content table.history-scorecard-table td:first-child,
+#page-stats table.history-scorecard-table th:first-child,
+#page-stats table.history-scorecard-table td:first-child,
+#page-history table.history-scorecard-table th:first-child,
+#page-history table.history-scorecard-table td:first-child,
+#history-detail-content table.stats-table th:first-child,
+#history-detail-content table.stats-table td:first-child {
+ min-width:150px!important; width:150px!important; white-space:nowrap!important;
+ word-break:normal!important; overflow-wrap:normal!important;
+}
+#history-detail-content table:has(#fow-rows) th:nth-child(3),
+#history-detail-content table:has(#fow-rows) td:nth-child(3),
+#history-detail-content table.fow-table th:nth-child(3),
+#history-detail-content table.fow-table td:nth-child(3) { min-width:150px!important; }
+#history-detail-content table:has(#fow-rows) th:nth-child(4),
+#history-detail-content table:has(#fow-rows) td:nth-child(4),
+#history-detail-content table.fow-table th:nth-child(4),
+#history-detail-content table.fow-table td:nth-child(4) { min-width:190px!important; }
+#history-detail-content table:has(#fow-rows) th:nth-child(5),
+#history-detail-content table:has(#fow-rows) td:nth-child(5),
+#history-detail-content table.fow-table th:nth-child(5),
+#history-detail-content table.fow-table td:nth-child(5) { min-width:145px!important; }
+#history-detail-content table.stats-table th:last-child,
+#history-detail-content table.stats-table td:last-child { min-width:90px; }
+</style>
+
 </body>
 </html>
