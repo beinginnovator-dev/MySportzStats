@@ -2592,16 +2592,16 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
             </div>
         </div>
 
-        <!-- Navigation Tabs -->
-        <div id="main-tabbar" class="flex espn-tabbar p-1 rounded-xl mb-1 text-[11px] font-bold gap-0.5 shadow-sm items-stretch" role="tablist" style="position:relative;z-index:99999;pointer-events:auto!important">
-            <button type="button" id="tab-tournament" data-tab="tournament" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('tournament')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-active transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🏆</span><span class="block text-[9px] mt-0.5">Matches</span></button>
-            <button type="button" id="tab-toss" data-tab="toss" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('toss')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🎲</span><span class="block text-[9px] mt-0.5">Toss</span></button>
-            <button type="button" id="tab-scoring" data-tab="scoring" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('scoring')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🏏</span><span class="block text-[9px] mt-0.5">Score</span></button>
-            <button type="button" id="tab-stats" data-tab="stats" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('stats')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">📊</span><span class="block text-[9px] mt-0.5">Stats</span></button>
-            <button type="button" id="tab-rankings" data-tab="rankings" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('rankings')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🥇</span><span class="block text-[9px] mt-0.5">Rank</span></button>
-            <button type="button" id="tab-history" data-tab="history" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('history')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🗓️</span><span class="block text-[9px] mt-0.5">Hist</span></button>
-            <button type="button" id="tab-quickinfo" data-tab="quickinfo" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('quickinfo')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">⚡</span><span class="block text-[9px] mt-0.5">Dash</span></button>
-        </div>
+        <!-- Simplified navigation: native HTML buttons, grouped in a compact grid -->
+        <nav id="main-tabbar" class="espn-tabbar" role="tablist" aria-label="Scorer sections">
+            <button type="button" id="tab-tournament" data-tab="tournament" role="tab" aria-label="Matches" aria-selected="true" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('tournament')"><span aria-hidden="true">🏆</span><span>Matches</span></button>
+            <button type="button" id="tab-toss" data-tab="toss" role="tab" aria-label="Toss" aria-selected="false" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('toss')"><span aria-hidden="true">🎲</span><span>Toss</span></button>
+            <button type="button" id="tab-scoring" data-tab="scoring" role="tab" aria-label="Live scoring" aria-selected="false" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('scoring')"><span aria-hidden="true">🏏</span><span>Score</span></button>
+            <button type="button" id="tab-stats" data-tab="stats" role="tab" aria-label="Match statistics" aria-selected="false" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('stats')"><span aria-hidden="true">📊</span><span>Stats</span></button>
+            <button type="button" id="tab-rankings" data-tab="rankings" role="tab" aria-label="Rankings" aria-selected="false" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('rankings')"><span aria-hidden="true">🥇</span><span>Rankings</span></button>
+            <button type="button" id="tab-history" data-tab="history" role="tab" aria-label="Match history" aria-selected="false" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('history')"><span aria-hidden="true">🗓️</span><span>History</span></button>
+            <button type="button" id="tab-quickinfo" data-tab="quickinfo" role="tab" aria-label="Dashboard and more" aria-selected="false" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('quickinfo')"><span aria-hidden="true">☰</span><span>More</span></button>
+        </nav>
 
         <!-- PAGE: CUP — simple teams + create match (first page) -->
         <div id="page-tournament" class="space-y-4">
@@ -20409,6 +20409,39 @@ body[data-theme="amazing"] .app-modal-card * { color:inherit; }
   white-space: nowrap !important;
   text-align: center;
   min-width: 48px;
+}
+</style>
+
+
+<style id="mysportzstats-simple-vanilla-skin">
+/* Simple, framework-independent scorer navigation and shell polish */
+#main-tabbar.espn-tabbar{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:5px!important;padding:7px!important;margin:0 0 12px!important;
+  position:sticky!important;top:0!important;z-index:9999!important;
+  background:#fff!important;border:1px solid #dce5eb!important;
+  border-radius:14px!important;box-shadow:0 3px 12px rgba(15,35,50,.07)!important;
+}
+#main-tabbar button{
+  min-width:0!important;min-height:48px!important;padding:7px 4px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:3px!important;border:0!important;
+  border-radius:10px!important;background:transparent!important;
+  color:#526477!important;font:700 11px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  touch-action:manipulation!important;cursor:pointer!important;
+}
+#main-tabbar button span:first-child{font-size:17px!important;line-height:1!important}
+#main-tabbar button.espn-tab-active{background:#087f68!important;color:#fff!important;box-shadow:0 2px 7px rgba(8,127,104,.2)!important}
+#main-tabbar button.espn-tab-inactive{background:#f3f6f8!important;color:#526477!important}
+#main-tabbar button:focus-visible{outline:3px solid #f2b544!important;outline-offset:2px!important}
+.app-shell{max-width:560px!important;padding:8px 12px 24px!important}
+.espn-header{border-radius:14px!important;margin-bottom:10px!important}
+@media(min-width:700px){
+  .app-shell{max-width:760px!important;padding:18px 20px 32px!important}
+  #main-tabbar.espn-tabbar{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #main-tabbar button{transition:none!important;scroll-behavior:auto!important}
 }
 </style>
 
