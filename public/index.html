@@ -20660,5 +20660,20 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 @media(max-width:360px){.mys-home-actions button{min-height:100px!important}.mys-home-actions button b{font-size:12px!important}#scoring-controls-panel .score-btn{font-size:11px!important}.mys-welcome-hero h2{font-size:24px!important}}
 </style>
 
+
+<style id="mysportzstats-mobile-layout-hotfix">
+/* Mobile layout recovery: keep the app in a single vertical document flow. */
+html,body{width:100%!important;min-width:0!important;min-height:100%!important;overflow-x:hidden!important}
+.app-shell{display:block!important;position:relative!important;width:100%!important;max-width:29rem!important;min-height:100dvh!important;margin:0 auto!important;padding:0 0 calc(5.8rem + env(safe-area-inset-bottom))!important;overflow:visible!important}
+#main-tabbar{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:space-around!important;position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;transform:translateX(-50%)!important;width:100%!important;max-width:29rem!important;height:auto!important;min-height:65px!important;max-height:82px!important;z-index:100000!important;box-sizing:border-box!important}
+#main-tabbar button{display:flex!important;flex:1 1 20%!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:20%!important;min-width:0!important;max-width:20%!important;height:auto!important;min-height:48px!important;max-height:64px!important;align-self:stretch!important;white-space:normal!important;writing-mode:horizontal-tb!important;transform:none!important}
+#main-tabbar button span{display:block!important;writing-mode:horizontal-tb!important;white-space:nowrap!important}
+.app-shell>.espn-header{display:block!important;width:100%!important}
+.app-shell>#page-tournament:not(.hidden),.app-shell>#page-scoring:not(.hidden),.app-shell>#page-toss:not(.hidden),.app-shell>#page-stats:not(.hidden),.app-shell>#page-rankings:not(.hidden),.app-shell>#page-history:not(.hidden),.app-shell>#page-players:not(.hidden),.app-shell>#page-quickinfo:not(.hidden),.app-shell>#page-reports:not(.hidden),.app-shell>#page-livefeed:not(.hidden){display:block!important;position:relative!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;visibility:visible!important;opacity:1!important;overflow:visible!important}
+#page-tournament.hidden,#page-scoring.hidden,#page-toss.hidden,#page-stats.hidden,#page-rankings.hidden,#page-history.hidden,#page-players.hidden,#page-quickinfo.hidden,#page-reports.hidden,#page-livefeed.hidden{display:none!important}
+.mys-home-dashboard,.mys-welcome-hero,.mys-home-actions,.mys-current-tournament{max-width:100%!important;box-sizing:border-box!important}
+.mys-home-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(max-width:480px){.app-shell{max-width:100%!important}.espn-header{width:100%!important}}
+</style>
 </body>
 </html>
