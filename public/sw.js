@@ -1,5 +1,5 @@
 /* MySportzStats scorer SW */
-const CACHE = 'mysportz-scorer-v1';
+const CACHE = 'mysportz-scorer-v2';
 const ASSETS = ['/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', function(e) {
