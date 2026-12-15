@@ -4640,7 +4640,8 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 var tx = cupDb.transaction(['cupTeams'], 'readwrite');
                 var store = tx.objectStore('cupTeams');
                 store.clear();
-                (rows || []).forEach(function(team) { store.put(team); });
+                var savedAt = Date.now();
+                (rows || []).forEach(function(team) { store.put(Object.assign({}, team, { _updatedAt: savedAt })); });
                 tx.oncomplete = function() { resolve(true); };
                 tx.onerror = function() { reject(tx.error || new Error('Team save failed')); };
                 tx.onabort = function() { reject(tx.error || new Error('Team save was rolled back')); };
@@ -4685,6 +4686,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
             try { localStorage.setItem(CUP_TEAMS_KEY, json); } catch(e1) {}
             try { localStorage.setItem('cricket_cup_teams_v1', json); } catch(e2) {}
             try { localStorage.setItem('cricket_cup_teams_bak', json); } catch(e3) {}
+            try { localStorage.setItem('cricket_cup_teams_updated_at', String(Date.now())); } catch(e4) {}
             cupDbPendingSave = true;
             if (!cupDbReady || !cupDb) return;
             cupDbWriteQueue = cupDbWriteQueue.then(function() {
@@ -4706,14 +4708,21 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
         cupOpenDatabase().then(function() {
             return cupDbGetAll();
         }).then(function(savedRows) {
-            if (savedRows && savedRows.length) {
-                // IndexedDB is authoritative after the first successful migration.
+            var localUpdatedAt = 0;
+            try { localUpdatedAt = Number(localStorage.getItem('cricket_cup_teams_updated_at') || 0); } catch(e) {}
+            var dbUpdatedAt = (savedRows || []).reduce(function(max, team) { return Math.max(max, Number(team && team._updatedAt || 0)); }, 0);
+            if (savedRows && savedRows.length && dbUpdatedAt >= localUpdatedAt) {
+                // IndexedDB is authoritative unless a newer fallback snapshot exists.
                 cupTeams = cupPrepareTeams(savedRows);
                 renderCupUI();
                 try { cupLoadSelectedRosters(); } catch(e) {}
                 return cupDbReplaceAll(cupTeams);
             } else {
-                // First run: migrate existing localStorage teams into IndexedDB.
+                // First run or newer fallback: migrate the latest local snapshot into IndexedDB.
+                try {
+                    var localRows = JSON.parse(localStorage.getItem(CUP_TEAMS_KEY) || localStorage.getItem('cricket_cup_teams_v1') || '[]');
+                    if (Array.isArray(localRows)) cupTeams = localRows;
+                } catch(e) {}
                 cupTeams = cupPrepareTeams(cupTeams);
                 return cupDbReplaceAll(cupTeams);
             }
