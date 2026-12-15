@@ -129,7 +129,7 @@
             ((typeof totalScore !== 'undefined') && (totalScore|0) > 0);
           var last = '';
             try { last = localStorage.getItem('cricket_last_tab') || ''; } catch(eL){}
-            if (live && last && last !== 'scoring' && typeof switchTab === 'function') {
+            if (last && typeof switchTab === 'function') {
               switchTab(last);
             } else if (live) {
             if (typeof switchTab === 'function') switchTab('scoring');
@@ -4874,11 +4874,12 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
         var name = (input && input.value) ? input.value.trim() : '';
         if (!name) { showModal({ title: 'Team Name', message: 'Enter a team name.', icon: 'ℹ️' }); return; }
         if (findCupTeam(name)) { showModal({ title: 'Duplicate', message: 'That team already exists.', icon: 'ℹ️' }); return; }
-        var players = (__cupNewPlayers && __cupNewPlayers.length)
-          ? __cupNewPlayers.map(normalizeCupPlayer)
+        var rawPlayers = (__cupNewPlayers && __cupNewPlayers.length)
+          ? __cupNewPlayers.map(function(p){ return normalizeCupPlayer(p); })
           : parsePlayerList((document.getElementById('cup-new-players') || {}).value || '').map(function(n){ return normalizeCupPlayer(n); });
+        var players = JSON.parse(JSON.stringify(rawPlayers || []));
         if (!players.length) {
-            for (var i = 1; i <= 11; i++) players.push('');
+            players = [];
         }
         if (players.length > 20) players = players.slice(0, 20);
         var imgInput = document.getElementById('cup-new-team-image');
@@ -4892,6 +4893,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
         if (input) input.value = '';
         var pIn = document.getElementById('cup-new-players'); if (pIn) pIn.value = '';
         __cupNewPlayers = []; try { cupRenderNewPlayersList(); } catch (eN) {}
+        try { var hn = document.getElementById('cup-new-players'); if (hn) hn.value = ''; } catch(eH){}
         // Preserve existing match team selections and names
         var keepA = (document.getElementById('cup-team-a')||{}).value || '';
         var keepB = (document.getElementById('cup-team-b')||{}).value || '';
@@ -5154,7 +5156,10 @@ function cupEditTeamImage(idx) {
     // Auto-save on any change in Create Match
     document.addEventListener('change', function(e) {
         var id = e.target && e.target.id;
-        if (id && id.indexOf('cup-') === 0) saveCupMatchForm();
+        // Only save explicitly safe fields; avoid leaking team names into other inputs
+        if (id && (id === 'cup-match-name' || id === 'cup-match-type' || id === 'cup-max-overs' || id === 'cup-super-overs' || id === 'cup-umpires' || id === 'cup-commentators' || id === 'cup-venue')) {
+          saveCupMatchForm();
+        }
     });
     document.addEventListener('input', function(e) {
         var id = e.target && e.target.id;
