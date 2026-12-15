@@ -16998,13 +16998,9 @@ function printHistoryMatch(){
     window.__matchHydrated = true;
     try{ loadSuperOvers(); }catch(e){}
     if (restored) {
+        // Restore match data only here. Do not navigate to Scoreboard during hydration:
+        // switchTab writes cricket_last_tab, which would overwrite the page the user last visited.
         restoreUIFromState();
-        try {
-            if (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0) {
-                switchTab('scoring');
-                pinScoringPad(false);
-            }
-        } catch(eR){}
         try { saveMatchState(true); } catch(e){}
     } else {
         generateDefaultPlayers(); buildPlayerEditorFields(); initSelectors(); applyConfigurations();
