@@ -1,95 +1,106 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071a14">
-<title>MySportzStats — Live Match</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220"><title>MySportzStats — Full Live Centre</title>
 <style>
-:root{color-scheme:dark;--bg:#071a14;--panel:#10291f;--line:#244536;--text:#f4fff8;--muted:#a6c3b3;--green:#19c784;--gold:#ffd166;--red:#ff5364}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#123d2d 0,#071a14 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-.shell{max-width:760px;margin:auto;padding:14px 14px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}.brand{font-weight:900;letter-spacing:.04em}.live{font-size:12px;font-weight:900;color:#ffd6da;background:#54202a;border:1px solid #9d3d4b;border-radius:99px;padding:5px 10px}.live i{display:inline-block;width:7px;height:7px;background:#ff5364;border-radius:50%;margin-right:6px}
-.hero{background:linear-gradient(145deg,#0b4a34,#0e2c21 70%);border:1px solid #2b684e;border-radius:20px;padding:18px;box-shadow:0 18px 50px #0005}.event{color:var(--gold);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.1em;text-align:center}.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:15px 0}.team{text-align:center;min-width:0}.team strong{display:block;font-size:clamp(14px,3vw,20px);overflow-wrap:anywhere}.score{font-size:clamp(28px,7vw,44px);font-weight:950;letter-spacing:-.04em;margin-top:4px}.overs{color:#d1e8da;font-size:13px}.vs{font-size:12px;color:#a6c3b3;font-weight:900;letter-spacing:.14em}.meta{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;color:#d1e8da;font-size:13px;border-top:1px solid #ffffff22;padding-top:12px}.meta b{color:white}.target{text-align:center;color:var(--gold);font-weight:800;margin-top:10px}
-.pills{display:flex;gap:8px;overflow:auto;margin:14px 0}.pills button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 14px;border-radius:99px;font-weight:800;white-space:nowrap}.pills button.active{background:var(--green);border-color:var(--green);color:#042516}
-.panel{background:#0d241b;border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:12px}.panel h2{font-size:16px;margin:0 0 12px}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff12}.row:last-child{border:0}.muted{color:var(--muted)}.comment{padding:10px 0;border-bottom:1px solid #ffffff12}.comment:last-child{border:0}.ball{display:inline-block;min-width:34px;text-align:center;border-radius:7px;background:#1c4634;color:#a9f5cf;font-weight:900;padding:3px 6px;margin-right:7px}.status{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
-.chatlog{max-height:260px;overflow:auto}.chatform{display:flex;gap:8px;margin-top:10px}.chatform input{flex:1;min-width:0;background:#071a14;border:1px solid var(--line);border-radius:10px;padding:11px;color:white}.chatform button{background:var(--green);border:0;border-radius:10px;padding:0 14px;font-weight:900;color:#042516}
-[hidden]{display:none!important}@media(min-width:600px){.shell{padding-top:22px}.hero{padding:24px}.panel{padding:18px}}
+:root{--bg:#0b1220;--bg2:#111827;--card:#1a2336;--line:#334155;--txt:#f8fafc;--muted:#9caec4;--accent:#10b981;--gold:#fbbf24;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}body.light{--bg:#f1f5f9;--bg2:#fff;--card:#fff;--line:#cbd5e1;--txt:#0f172a;--muted:#526176;--accent:#059669}body.ipl{--bg:#100d27;--bg2:#191536;--card:#241d46;--line:#44366d;--accent:#8b5cf6}
+.app{max-width:900px;margin:auto;padding-bottom:32px}.broadcast{padding:16px;background:linear-gradient(145deg,#064e3b,#0f172a);border-bottom:1px solid var(--line)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:900;letter-spacing:.07em}.live{color:#fecdd3;background:#88133766;border:1px solid #fb718566;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:900}.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#fb7185;margin-right:6px}.match-title{text-align:center;color:var(--gold);font-weight:900;letter-spacing:.08em;margin:12px 0 4px}.match-sub{text-align:center;color:#d1fae5;font-size:12px}.teams{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center;margin:18px auto 12px;max-width:620px}.team{text-align:center;min-width:0}.team-name{font-size:clamp(13px,3vw,18px);font-weight:850;overflow-wrap:anywhere}.score{font-size:clamp(30px,8vw,48px);font-weight:950;line-height:1.1}.overs{color:#d1fae5;font-size:13px}.vs{text-align:center;color:#a7f3d0;font-weight:900}.metrics{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;border-top:1px solid #ffffff30;padding-top:12px;color:#d1fae5}.metrics b{color:white}.target{text-align:center;color:var(--gold);font-weight:800;margin-top:8px}
+.tabs{display:flex;overflow:auto;gap:5px;padding:9px;background:var(--bg2);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}.tabs button,.btn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:9px 13px;font-weight:800;white-space:nowrap;cursor:pointer}.tabs button.on,.btn.on{background:var(--accent);color:#052e22;border-color:var(--accent)}.content{padding:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px;min-width:0}.card h2,.card h3{font-size:14px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.stat{background:#64748b12;border:1px solid var(--line);border-radius:11px;padding:10px}.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:800}.stat b{display:block;font-size:17px;margin-top:3px}.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.muted{color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:13px;min-width:480px}th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase}td,th{padding:9px 7px;border-bottom:1px solid var(--line)}.table-wrap{overflow:auto}.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:#64748b22;color:var(--muted);font-size:11px;font-weight:800}.comment{padding:11px 0;border-bottom:1px solid var(--line);line-height:1.5}.ball{display:inline-block;background:#065f46;color:#d1fae5;border-radius:7px;padding:3px 7px;margin-right:8px;font-weight:900}.subtabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.subtabs button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:7px 11px;font-weight:800}.subtabs button.on{background:var(--accent);color:#052e22}.chatlog{max-height:360px;overflow:auto}.chat-form{display:flex;gap:7px;margin-top:10px}.chat-form input{min-width:0;flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--txt)}.chat-form button{background:var(--accent);color:#052e22;border:0;border-radius:10px;padding:0 16px;font-weight:900}.settings{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}.empty{color:var(--muted);padding:12px 0;text-align:center}[hidden]{display:none!important}@media(min-width:650px){.broadcast{padding:22px}.content{padding:18px}.card{padding:18px}}
 </style>
 </head>
 <body>
-<main class="shell">
-<header class="top"><div class="brand">MYSPORTZSTATS <span class="muted">/ LIVE</span></div><div class="live"><i></i><span id="connection">CONNECTING</span></div></header>
-<section class="hero" aria-live="polite">
-<div class="event" id="match-title">LIVE CRICKET</div>
-<div class="teams">
-<div class="team"><strong id="team-a">Team A</strong><div class="score" id="score-a">0/0</div><div class="overs" id="overs-a">0.0 overs</div></div>
-<div class="vs">VS</div>
-<div class="team"><strong id="team-b">Team B</strong><div class="score" id="score-b">—</div><div class="overs" id="overs-b">Yet to bat</div></div>
-</div>
-<div class="meta"><span>CRR <b id="crr">0.00</b></span><span>NRR <b id="nrr">—</b></span><span>WATCHING <b id="viewers">0</b></span></div>
-<div class="target" id="target"></div>
-</section>
-<nav class="pills" aria-label="Live match sections">
-<button class="active" data-tab="score">Scorecard</button><button data-tab="commentary">Commentary</button><button data-tab="chat">Fan chat</button>
+<div class="app">
+<header class="broadcast">
+<div class="top"><div class="brand">MYSPORTZSTATS <span style="opacity:.65">/ LIVE CENTRE</span></div><div class="live" id="connection">CONNECTING</div></div>
+<div class="match-title" id="match-title">LIVE CRICKET</div><div class="match-sub" id="match-sub">Live score • Ball-by-ball coverage</div>
+<div class="teams"><div class="team"><div class="team-name" id="team-a">Team A</div><div class="score" id="score-a">0/0</div><div class="overs" id="overs-a">0.0 overs</div></div><div class="vs">VS</div><div class="team"><div class="team-name" id="team-b">Team B</div><div class="score" id="score-b">—</div><div class="overs" id="overs-b">Yet to bat</div></div></div>
+<div class="metrics"><span>CRR <b id="crr">0.00</b></span><span>NRR <b id="nrr">—</b></span><span>VIEWERS <b id="viewers">0</b></span><span>OVERS <b id="max-overs">—</b></span></div><div class="target" id="target"></div>
+<div class="settings"><button class="btn" id="theme-btn">Theme: Dark</button><button class="btn" id="font-btn">Text size: Normal</button><button class="btn" id="refresh-btn">Refresh now</button></div>
+</header>
+<nav class="tabs" id="tabs">
+<button class="on" data-tab="score">Scorecard</button><button data-tab="commentary">Commentary</button><button data-tab="batting">Batting</button><button data-tab="bowling">Bowling</button><button data-tab="fow">Fall of wickets</button><button data-tab="caps">Orange/Purple Cap</button><button data-tab="squad">Squads</button><button data-tab="info">Match info</button><button data-tab="history">History</button><button data-tab="fixtures">Fixtures</button><button data-tab="viewers">Viewers</button><button data-tab="chat">Fan chat</button>
 </nav>
-<section class="panel" id="tab-score"><h2>At the crease</h2><div id="batters"><div class="muted">Waiting for live score…</div></div><div class="row"><span class="muted">Bowler</span><b id="bowler">—</b></div><div class="row"><span class="muted">This over</span><b id="this-over">—</b></div><div class="row"><span class="muted">Match status</span><b id="match-status">Waiting for scorer</b></div></section>
-<section class="panel" id="tab-commentary" hidden><h2>Ball-by-ball commentary</h2><div id="commentary" class="muted">Commentary will appear here.</div></section>
-<section class="panel" id="tab-chat" hidden><h2>Fan chat</h2><div id="chatlog" class="chatlog muted">Join the live conversation.</div><form id="chatform" class="chatform"><input id="chatname" maxlength="32" placeholder="Your name" aria-label="Your name"><input id="chattext" maxlength="240" placeholder="Say something…" aria-label="Message" required><button>Send</button></form></section>
-<div class="status" id="updated">Connecting to live match…</div>
+<main class="content">
+<section id="panel-score" class="panel">
+<div class="card"><h2>Match situation</h2><div class="grid" id="situation"></div></div>
+<div class="card"><h2>At the crease</h2><div id="crease"></div></div>
+<div class="card"><h2>Current over</h2><div id="this-over" class="muted">—</div></div>
+<div class="card"><h2>Innings scorecards</h2><div id="innings"></div></div>
+<div class="card"><h2>Match result</h2><div id="result" class="muted">Match in progress</div></div>
+</section>
+<section id="panel-commentary" class="panel" hidden><div class="card"><h2>Ball-by-ball commentary</h2><div id="commentary" class="empty">Waiting for commentary…</div></div></section>
+<section id="panel-batting" class="panel" hidden><div class="card"><h2>Batting scorecard</h2><div id="batting-table" class="table-wrap"></div></div></section>
+<section id="panel-bowling" class="panel" hidden><div class="card"><h2>Bowling figures</h2><div id="bowling-table" class="table-wrap"></div></div></section>
+<section id="panel-fow" class="panel" hidden><div class="card"><h2>Fall of wickets</h2><div id="fow-table" class="table-wrap"></div></div></section>
+<section id="panel-caps" class="panel" hidden><div class="card"><h2>Tournament leaders</h2><div class="subtabs"><button class="on" data-cap="orange">Orange Cap</button><button data-cap="purple">Purple Cap</button></div><div id="caps-table" class="table-wrap"></div></div></section>
+<section id="panel-squad" class="panel" hidden><div class="card"><h2>Team squads</h2><div class="subtabs"><button class="on" data-squad="A">Team A</button><button data-squad="B">Team B</button></div><div id="squad-table" class="table-wrap"></div></div></section>
+<section id="panel-info" class="panel" hidden><div class="card"><h2>Match information</h2><div class="grid" id="info-grid"></div></div></section>
+<section id="panel-history" class="panel" hidden><div class="card"><h2>Match history</h2><div id="history-table" class="table-wrap"></div></div></section>
+<section id="panel-fixtures" class="panel" hidden><div class="card"><h2>Tournament / upcoming matches</h2><div id="fixtures-list"></div></div></section>
+<section id="panel-viewers" class="panel" hidden><div class="card"><h2>Viewer activity</h2><div id="viewer-list" class="table-wrap"></div></div></section>
+<section id="panel-chat" class="panel" hidden><div class="card"><h2>Fan chat</h2><div id="chatlog" class="chatlog empty">Join the live conversation.</div><form id="chat-form" class="chat-form"><input id="chat-name" maxlength="32" placeholder="Your name" aria-label="Your name"><input id="chat-text" maxlength="240" placeholder="Message…" aria-label="Message" required><button>Send</button></form></div></section>
+<div class="footer" id="updated">Waiting for live data…</div>
 </main>
+</div>
 <script>
 (function(){
 'use strict';
-const qs=new URLSearchParams(location.search), match=qs.get('match')||'current';
-const $=id=>document.getElementById(id);
-let latest=null, socket=null, reconnectTimer=null, pollTimer=null;
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const val=(...xs)=>xs.find(x=>x!==undefined&&x!==null&&x!=='');
-function set(id,v){$(id).textContent=v==null?'—':String(v)}
-function fmtScore(r,w){return (Number(r)||0)+'/'+(Number(w)||0)}
+var qs=new URLSearchParams(location.search),match=qs.get('match')||'current',data=null,ws=null,retry=null,cap='orange',squad='A',font=0,theme=0;
+var $=function(id){return document.getElementById(id)};
+var val=function(){for(var i=0;i<arguments.length;i++){var x=arguments[i];if(x!==undefined&&x!==null&&x!=='')return x}return null};
+var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var num=function(x){var n=Number(x);return Number.isFinite(n)?n:0};
+var table=function(headers,rows){return '<table><thead><tr>'+headers.map(function(h){return '<th>'+esc(h)+'</th>'}).join('')+'</tr></thead><tbody>'+(rows.length?rows.map(function(row){return '<tr>'+row.map(function(c){return '<td>'+esc(c==null?'—':c)+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td colspan="'+headers.length+'" class="empty">No data available yet</td></tr>')+'</tbody></table>'};
+var arr=function(){for(var i=0;i<arguments.length;i++)if(Array.isArray(arguments[i]))return arguments[i];return []};
+function showTab(name){document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.dataset.tab===name)});document.querySelectorAll('.panel').forEach(function(p){p.hidden=p.id!=='panel-'+name});if(name==='chat')loadChat();if(name==='viewers')renderViewers()}
+document.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){showTab(b.dataset.tab)})});
+document.querySelectorAll('[data-cap]').forEach(function(b){b.addEventListener('click',function(){cap=b.dataset.cap;document.querySelectorAll('[data-cap]').forEach(function(x){x.classList.toggle('on',x===b)});renderCaps()})});
+document.querySelectorAll('[data-squad]').forEach(function(b){b.addEventListener('click',function(){squad=b.dataset.squad;document.querySelectorAll('[data-squad]').forEach(function(x){x.classList.toggle('on',x===b)});renderSquad()})});
+$('theme-btn').onclick=function(){theme=(theme+1)%3;document.body.classList.toggle('light',theme===1);document.body.classList.toggle('ipl',theme===2);$('theme-btn').textContent='Theme: '+['Dark','Light','IPL'][theme]};
+$('font-btn').onclick=function(){font=(font+1)%3;document.body.style.fontSize=['14px','16px','18px'][font];$('font-btn').textContent='Text size: '+['Normal','Large','XL'][font]};
+$('refresh-btn').onclick=refresh;
+function put(id,v){$(id).textContent=v==null?'—':String(v)}
+function getName(d,k1,k2,fallback){return val(d[k1],d[k2],fallback)}
 function render(d){
- if(!d||typeof d!=='object')return; latest=d;
- const a=val(d.teamAName,d.teamA,d.team1Name,'Team A'), b=val(d.teamBName,d.teamB,d.team2Name,'Team B');
- const score=d.score||{}, runs=val(d.runs,score.runs,0), wickets=val(d.wickets,score.wickets,0), overs=val(d.overs,score.overs,'0.0');
- set('match-title',val(d.matchDesc,d.matchName,d.tournamentName,'LIVE CRICKET'));
- set('team-a',a);set('team-b',b);
- const batting=String(val(d.battingSide,d.battingTeam,d.batting,'A')).toUpperCase();
- const first=batting==='B'?{r:val(d.teamARuns,d.firstInningsScore,0),w:val(d.teamAWickets,0),o:val(d.teamAOvers,'—')}:{r:runs,w:wickets,o:overs};
- const second=batting==='B'?{r:runs,w:wickets,o:overs}:{r:val(d.teamBRuns,'—'),w:val(d.teamBWickets,0),o:val(d.teamBOvers,'—')};
- set('score-a',fmtScore(first.r,first.w));set('overs-a',first.o==='—'?'—':first.o+' overs');
- set('score-b',second.r==='—'?'—':fmtScore(second.r,second.w));set('overs-b',second.o==='—'?'Yet to bat':second.o+' overs');
- set('crr',Number(val(d.crr,Number(runs)/(Math.max(1,Number(d.balls)||0)/6),0)).toFixed(2));
- set('nrr',val(d.nrr,'—'));set('viewers',val(d.viewerCount,d.viewersOnline,d.watching,0));
- const target=val(d.target,d.targetScore);set('target',target?'Target: '+target+' • '+(d.chase&&d.chase.need!=null?d.chase.need+' needed':''):'');
- const striker=val(d.strikerName,d.batsman,'—'), non=val(d.nonStrikerName,d.nonStriker,'—'), bowler=val(d.bowlerName,d.bowler,'—');
- $('batters').innerHTML='<div class="row"><span>★ '+esc(striker)+'</span><b>'+esc(val(d.strikerRuns,0))+' ('+esc(val(d.strikerBalls,0))+')</b></div><div class="row"><span>'+esc(non)+'</span><b>'+esc(val(d.nonStrikerRuns,0))+' ('+esc(val(d.nonStrikerBalls,0))+')</b></div>';
- set('bowler',bowler+' • '+val(d.bowlerWickets,0)+'/'+val(d.bowlerRuns,0));
- const balls=val(d.thisOver&&d.thisOver.balls,d.currentOverBalls,[]);set('this-over',Array.isArray(balls)?balls.map(x=>typeof x==='object'?val(x.label,x.text,x.runs,'•'):x).join('  ')||'—':String(balls));
- set('match-status',d.matchEnded?'Match ended':val(d.statusText,d.status,'In progress'));
- const comm=Array.isArray(d.commentary)?d.commentary.slice().reverse():[];
- $('commentary').innerHTML=comm.length?comm.map((c,i)=>{const line=typeof c==='string'?c:val(c.text,c.commentary,c.message,'');const ball=typeof c==='object'?val(c.overBall,c.ball,c.over,''):'';
- return '<div class="comment"><span class="ball">'+esc(ball||'•')+'</span>'+esc(line)+'</div>'}).join(''):'<div class="muted">No commentary yet.</div>';
- set('updated','Updated '+new Date(Number(d.ts)||Date.now()).toLocaleTimeString());
+ if(!d||typeof d!=='object')return;data=d;
+ var a=getName(d,'teamAName','teamA','Team A'),b=getName(d,'teamBName','teamB','Team B'),sc=d.score||{};
+ var runs=num(val(d.runs,sc.runs,0)),wk=num(val(d.wickets,sc.wickets,0)),overs=val(d.overs,sc.overs,'0.0');
+ var batting=String(val(d.battingSide,d.battingTeam,d.batting,'A')).toUpperCase();
+ var aR=val(d.teamARuns,d.firstInningsScore,batting==='A'?runs:'—'),aW=val(d.teamAWickets,batting==='A'?wk:0),aO=val(d.teamAOvers,batting==='A'?overs:'—');
+ var bR=val(d.teamBRuns,batting==='B'?runs:'—'),bW=val(d.teamBWickets,batting==='B'?wk:0),bO=val(d.teamBOvers,batting==='B'?overs:'—');
+ put('match-title',val(d.matchDesc,d.matchName,d.tournamentName,'LIVE CRICKET'));put('match-sub',val(d.venue,d.location,d.ground,'Live score • Ball-by-ball coverage'));
+ put('team-a',a);put('team-b',b);put('score-a',aR==='—'?'—':aR+'/'+aW);put('score-b',bR==='—'?'—':bR+'/'+bW);put('overs-a',aO==='—'?'Yet to bat':aO+' overs');put('overs-b',bO==='—'?'Yet to bat':bO+' overs');
+ var balls=num(val(d.balls,d.totalBalls,0));put('crr',num(val(d.crr,balls?runs/(balls/6):0)).toFixed(2));put('nrr',val(d.nrr,'—'));put('viewers',val(d.viewerCount,d.viewersOnline,d.watching,0));put('max-overs',val(d.maxOvers,d.totalOvers,'—'));
+ var target=val(d.target,d.targetScore);put('target',target?'TARGET '+target+(d.chase&&d.chase.need!=null?' • '+d.chase.need+' RUNS NEEDED':''):'');
+ var striker=val(d.strikerName,d.batsman,'—'),non=val(d.nonStrikerName,d.nonStriker,'—'),bowler=val(d.bowlerName,d.bowler,'—');
+ $('situation').innerHTML=[['Status',d.matchEnded?'Completed':val(d.statusText,d.status,'In progress')],['Batting',val(d.battingTeam,d.battingSide,a)],['Run rate',num(val(d.crr,0)).toFixed(2)],['Target',target||'—']].map(function(x){return '<div class="stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>'}).join('');
+ $('crease').innerHTML='<div class="row"><span>★ '+esc(striker)+'</span><b>'+esc(val(d.strikerRuns,0))+' ('+esc(val(d.strikerBalls,0))+')</b></div><div class="row"><span>'+esc(non)+'</span><b>'+esc(val(d.nonStrikerRuns,0))+' ('+esc(val(d.nonStrikerBalls,0))+')</b></div><div class="row"><span class="muted">Bowler</span><b>'+esc(bowler)+' • '+esc(val(d.bowlerWickets,0))+'/'+esc(val(d.bowlerRuns,0))+'</b></div>';
+ var ob=val(d.thisOver&&d.thisOver.balls,d.currentOverBalls,[]);$('this-over').innerHTML=Array.isArray(ob)?(ob.map(function(x){return '<span class="pill">'+esc(typeof x==='object'?val(x.label,x.text,x.runs,'•'):x)+'</span>'}).join(' ')||'—'):esc(ob);
+ put('result',val(d.matchResult,d.result,d.statusText,d.matchEnded?'Match ended':'Match in progress'));
+ renderInnings();renderCommentary();renderBatting();renderBowling();renderFow();renderCaps();renderSquad();renderInfo();renderHistory();renderFixtures();renderViewers();
+ put('updated','Updated '+new Date(num(d.ts)||Date.now()).toLocaleTimeString());
 }
-function connect(){
- clearTimeout(reconnectTimer);const proto=location.protocol==='https:'?'wss:':'ws:';
- const uid=localStorage.getItem('mss_viewer_uid')||('v_'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('mss_viewer_uid',uid);
- const name=localStorage.getItem('mss_viewer_name')||'Viewer';
- try{socket=new WebSocket(proto+'//'+location.host+'/ws?match='+encodeURIComponent(match)+'&role=viewer&uid='+encodeURIComponent(uid)+'&name='+encodeURIComponent(name))}
- catch(e){set('connection','OFFLINE');return}
- socket.onopen=()=>{set('connection','LIVE');try{socket.send(JSON.stringify({type:'ping',uid,name}))}catch(e){}};
- socket.onmessage=e=>{try{const msg=JSON.parse(e.data);if(msg.type==='full')render(msg.data||{});if(msg.type==='presence')set('viewers',val(msg.count,msg.viewerCount,Array.isArray(msg.data)?msg.data.filter(x=>x.online).length:0));if(msg.type==='chat')renderChat(msg.data)}catch(err){}};
- socket.onclose=()=>{set('connection','RECONNECTING');reconnectTimer=setTimeout(connect,2500)};
- socket.onerror=()=>{set('connection','RECONNECTING')};
-}
-async function refresh(){try{const r=await fetch('/api/live-public?match='+encodeURIComponent(match),{cache:'no-store'});if(r.ok){const j=await r.json();render(j.data||j)}}catch(e){}}
-async function loadChat(){try{const r=await fetch('/chat?match='+encodeURIComponent(match));if(r.ok){const j=await r.json();renderChat(j.messages||[])}}catch(e){}}
-function renderChat(list){if(!Array.isArray(list))return;$('chatlog').innerHTML=list.slice(-40).map(m=>'<div class="comment"><b>'+esc(m.name||'Viewer')+':</b> '+esc(m.text||'')+'</div>').join('')||'No messages yet.';$('chatlog').scrollTop=$('chatlog').scrollHeight}
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['score','commentary','chat'].forEach(t=>$('tab-'+t).hidden=t!==b.dataset.tab);if(b.dataset.tab==='chat')loadChat()}));
-$('chatform').addEventListener('submit',async e=>{e.preventDefault();const text=$('chattext').value.trim();if(!text)return;const name=$('chatname').value.trim()||'Viewer';localStorage.setItem('mss_viewer_name',name);try{const r=await fetch('/chat?match='+encodeURIComponent(match),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,text})});if(r.ok){$('chattext').value='';loadChat()}}catch(err){}});
-connect();refresh();pollTimer=setInterval(refresh,12000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+function renderInnings(){var d=data||{},sc=arr(d.innings,d.inningsScores,d.scorecards);if(!sc.length){$('innings').innerHTML='<div class="empty">Innings details will appear as the scorer publishes them.</div>';return}
+ $('innings').innerHTML=sc.map(function(x,i){var name=val(x.teamName,x.battingTeam,'Innings '+(i+1));return '<div class="row"><b>'+esc(name)+'</b><b>'+esc(val(x.runs,x.score,0))+'/'+esc(val(x.wickets,x.wkts,0))+' <span class="muted">('+esc(val(x.overs,'—'))+')</span></b></div>'}).join('')}
+function renderCommentary(){var list=arr(data&&data.commentary,data&&data.ballByBall,data&&data.commentaryLines).slice().reverse();$('commentary').innerHTML=list.length?list.map(function(c){var line=typeof c==='string'?c:val(c.text,c.commentary,c.message,'');var ball=typeof c==='object'?val(c.overBall,c.ball,c.over,'•'):'•';return '<div class="comment"><span class="ball">'+esc(ball)+'</span>'+esc(line)+'</div>'}).join(''):'<div class="empty">No commentary yet.</div>'}
+function renderBatting(){var rows=arr(data&&data.battingScorecard,data&&data.battingStats,data&&data.batsmen,data&&data.batting).map(function(p){return [val(p.name,p.batsman,p.player,'—'),val(p.runs,0),val(p.balls,0),val(p.fours,0),val(p.sixes,0),val(p.SR,p.sr,'—'),val(p.dismissal,p.howOut,p.status,'not out')]});$('batting-table').innerHTML=table(['Batter','R','B','4s','6s','SR','Dismissal'],rows)}
+function renderBowling(){var rows=arr(data&&data.bowlingScorecard,data&&data.bowlingStats,data&&data.bowlers,data&&data.bowling).map(function(p){return [val(p.name,p.bowler,p.player,'—'),val(p.overs,'—'),val(p.maidens,0),val(p.runs,0),val(p.wickets,0),val(p.economy,p.econ,'—')]});$('bowling-table').innerHTML=table(['Bowler','O','M','R','W','Econ'],rows)}
+function renderFow(){var rows=arr(data&&data.fallOfWickets).map(function(w,i){return [i+1,val(w.score,'—'),val(w.batsman,w.player,w.name,'—'),val(w.personalRuns,w.runs,'—')+' ('+val(w.personalBalls,w.balls,'—')+')',val(w.bowler,w.bowlerName,'—'),val(w.dismissal,w.howOut,'—')]});$('fow-table').innerHTML=table(['#','Score','Batter','R(B)','Bowler','Dismissal'],rows)}
+function renderCaps(){var d=data||{},list=cap==='orange'?arr(d.cumulativeOrangeCap,d.orangeCap):arr(d.cumulativePurpleCap,d.purpleCap);var rows=list.map(function(p,i){return cap==='orange'?[i+1,p.name,val(p.runs,0),val(p.balls,0),val(p.avg,p.average,'—'),val(p.SR,p.sr,'—')]:[i+1,p.name,val(p.wickets,0),val(p.runs,p.bowlRuns,0),val(p.overs,'—'),val(p.econ,p.economy,'—')]});$('caps-table').innerHTML=cap==='orange'?table(['#','Player','Runs','Balls','Avg','SR'],rows):table(['#','Player','W','Runs','Overs','Econ'],rows)}
+function renderSquad(){var d=data||{},team=squad==='A'?val(d.teamAName,d.teamA,'Team A'):val(d.teamBName,d.teamB,'Team B');var list=arr(squad==='A'?d.cupRosterA:d.cupRosterB,squad==='A'?d.squadA:d.squadB,squad==='A'?d.teamAPlayers:d.teamBPlayers);var ct=arr(d.cupTeams).filter(function(t){return String(t.name||'').toLowerCase()===String(team).toLowerCase()})[0];if(ct&&ct.players)list=ct.players;$('squad-table').innerHTML=table(['#','Player','Role','Bowling arm'],list.map(function(p,i){p=typeof p==='string'?{name:p}:p;return [i+1,val(p.name,'—'),val(p.role,p.playerRole,p.type,'—'),val(p.arm,p.bowlingArm,'—')]}))}
+function renderInfo(){var d=data||{},items=[['Teams',val(d.teamAName,d.teamA,'Team A')+' vs '+val(d.teamBName,d.teamB,'Team B')],['Status',val(d.statusText,d.matchEnded?'Completed':'Live')],['Tournament',val(d.tournamentName,d.tournament&&d.tournament.name,'—')],['Match',val(d.matchDesc,d.matchName,'—')],['Type',val(d.matchType,d.type,'—')],['Venue',val(d.venue,d.location,d.ground,'—')],['Toss',val(d.tossText,d.tossWinner,d.toss,'—')],['Overs',val(d.maxOvers,d.totalOvers,'—')],['Target',val(d.target,d.targetScore,'—')]];$('info-grid').innerHTML=items.map(function(x){return '<div class="stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>'}).join('')}
+function renderHistory(){var rows=arr(data&&data.history,data&&data.matchHistory).slice(0,40).map(function(m){return [val(m.matchName,m.title,(m.teamA||'')+' vs '+(m.teamB||'')),val(m.result,m.matchResult,'—'),val(m.date,m.completedAt,m.timestamp,'—')]});$('history-table').innerHTML=table(['Match','Result','Date'],rows)}
+function renderFixtures(){var d=data||{},tour=d.tournament||{},list=arr(tour.fixtures,d.fixtures);$('fixtures-list').innerHTML=list.length?list.map(function(f){var mid=val(f.matchId,f.id,'current'),href=f.liveLink||('/live?match='+encodeURIComponent(mid));return '<div class="row"><div><b>'+esc(val(f.teamA,'Team A'))+' vs '+esc(val(f.teamB,'Team B'))+'</b><div class="muted">'+esc([f.date,f.time,f.venue,f.stage].filter(Boolean).join(' • '))+'</div></div><a class="pill" href="'+esc(href)+'" target="_blank" rel="noopener">Open</a></div>'}).join(''):'<div class="empty">No tournament fixtures have been published.</div>'}
+function renderViewers(){var list=arr(data&&data.viewerRows,data&&data.viewers,data&&data.viewerLog);$('viewer-list').innerHTML=table(['Viewer','Status','Joined','Last seen','Activity'],list.map(function(v){return [val(v.name,v.displayName,'Viewer'),(v.online||v.status==='online')?'Online':'Offline',val(v.joinedAt,v.firstSeen,'—'),val(v.lastSeen,v.leftAt,'—'),val(v.activity,v.lastAction,v.tab,'watching')]}))}
+var uid=localStorage.getItem('mss_viewer_uid')||('v_'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('mss_viewer_uid',uid);
+function connect(){clearTimeout(retry);var proto=location.protocol==='https:'?'wss:':'ws:';var name=localStorage.getItem('mss_viewer_name')||'Viewer';try{ws=new WebSocket(proto+'//'+location.host+'/ws?match='+encodeURIComponent(match)+'&role=viewer&uid='+encodeURIComponent(uid)+'&name='+encodeURIComponent(name))}catch(e){put('connection','OFFLINE');return}ws.onopen=function(){put('connection','LIVE');try{ws.send(JSON.stringify({type:'ping',uid:uid,name:name}))}catch(e){}};ws.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.type==='full')render(m.data||{});if(m.type==='presence'){put('viewers',val(m.count,m.viewerCount,0));}if(m.type==='chat')renderChat(m.data)}catch(err){}};ws.onclose=function(){put('connection','RECONNECTING');retry=setTimeout(connect,2500)};ws.onerror=function(){put('connection','RECONNECTING')}}
+async function refresh(){try{var r=await fetch('/api/live-public?match='+encodeURIComponent(match),{cache:'no-store'});if(r.ok){var j=await r.json();render(j.data||j);put('connection','LIVE')}}catch(e){put('connection','OFFLINE')}}
+async function loadChat(){try{var r=await fetch('/chat?match='+encodeURIComponent(match));if(r.ok){var j=await r.json();renderChat(j.messages||[])}}catch(e){}}
+function renderChat(list){if(!Array.isArray(list))return;$('chatlog').innerHTML=list.slice(-60).map(function(m){return '<div class="comment"><b>'+esc(m.name||'Viewer')+':</b> '+esc(m.text||'')+'</div>'}).join('')||'<div class="empty">No messages yet.</div>';$('chatlog').scrollTop=$('chatlog').scrollHeight}
+$('chat-form').addEventListener('submit',async function(e){e.preventDefault();var text=$('chat-text').value.trim();if(!text)return;var name=$('chat-name').value.trim()||'Viewer';localStorage.setItem('mss_viewer_name',name);try{var r=await fetch('/chat?match='+encodeURIComponent(match),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,text:text})});if(r.ok){$('chat-text').value='';loadChat()}}catch(err){}});
+connect();refresh();setInterval(refresh,7000);document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
 })();
 </script>
-</body>
-</html>
+</body></html>
