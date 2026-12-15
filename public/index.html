@@ -9505,18 +9505,20 @@ function recordDelivery(runs, type, isW, bound, dismissal, zone, fielder) {
             if(st.entryRank==null){ st.entryRank = nextBattingRank++; st.entryScore = totalScore; st.entryWickets = totalWickets; st.entryOvers = formatOvers(totalBalls); st.entryInnings = currentInnings; }
         }
         var isLegBye = (type === 'legbye' || type === 'leg_bye' || type === 'LB' || type === 'lb');
+        var isBye = (type === 'bye' || type === 'BYE');
         var isLegal = true; if (type === 'wide' || type === 'WD' || type === 'noball' || type === 'NB') isLegal = false; if (isW) isLegal = true;
         if (isLegBye) isLegal = true;
-        var label = isW ? 'W' : (type === 'wide' || type === 'WD' ? 'WD' : (type === 'noball' || type === 'NB' ? 'NB' : (isLegBye ? ('LB' + (runs > 0 ? runs : '')) : runs)));
-        currentOverBalls.push({ label: label, runs: runs, legal: isLegal, legBye: !!isLegBye });
-        if (isLegBye) {
+        var label = isW ? 'W' : (type === 'wide' || type === 'WD' ? 'WD' : (type === 'noball' || type === 'NB' ? 'NB' : (isLegBye ? ('LB' + (runs > 0 ? runs : '')) : (isBye ? ('B' + (runs > 0 ? runs : '')) : runs))));
+        currentOverBalls.push({ label: label, runs: runs, legal: isLegal, legBye: !!isLegBye, bye: !!isBye });
+        if (isLegBye || isBye) {
             let activeSt = getActiveStint(st);
             if(!activeSt && st){ activeSt = ensureBattingStint(st); }
             if(st){ st.balls++; }
             if(activeSt){ activeSt.balls++; }
             if(bw){
                 bw.bowlBalls++;
-                bw.legByes = (bw.legByes || 0) + (runs|0);
+                if (isLegBye) bw.legByes = (bw.legByes || 0) + (runs|0);
+                else bw.byes = (bw.byes || 0) + (runs|0);
                 bw.bowlRuns += (runs|0);
             }
             totalScore += (runs|0);
