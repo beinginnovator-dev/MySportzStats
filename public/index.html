@@ -2441,6 +2441,12 @@ body[data-theme="dark"] #cup-sub-create h3 {
 </style>
 
 <style id="mysportz-history-pro">
+/* Prevent player names colliding with numeric stats on narrow screens. */
+#page-stats .history-scorecard-table-wrap,#page-history .history-scorecard-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#page-stats table.history-scorecard-table,#page-history table.history-scorecard-table{width:100%;min-width:590px;table-layout:fixed}
+#page-stats table.history-scorecard-table td:first-child,#page-stats table.history-scorecard-table th:first-child,#page-history table.history-scorecard-table td:first-child,#page-history table.history-scorecard-table th:first-child{white-space:normal!important;overflow-wrap:anywhere;word-break:break-word;line-height:1.3}
+#page-stats table.history-scorecard-table td:not(:first-child),#page-stats table.history-scorecard-table th:not(:first-child),#page-history table.history-scorecard-table td:not(:first-child),#page-history table.history-scorecard-table th:not(:first-child){white-space:nowrap}
+#page-stats table:not(.history-scorecard-table) td:first-child,#page-stats table:not(.history-scorecard-table) th:first-child{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
 #page-history.history-page{padding:4px 2px 110px!important}
 .history-pro-hero{position:relative;overflow:hidden;padding:22px 18px 18px;border-radius:20px;color:#f8fafc;background:radial-gradient(circle at 90% 0%,rgba(45,212,191,.24),transparent 38%),linear-gradient(135deg,#071b2c 0%,#102d42 55%,#123b43 100%);border:1px solid rgba(148,216,218,.2);box-shadow:0 12px 28px rgba(2,8,23,.2)}
 .history-pro-kicker{font-size:9px;font-weight:900;letter-spacing:.2em;color:#5eead4}
@@ -2692,7 +2698,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                     <input type="text" id="cup-venue" placeholder="e.g. Lords, Wankhede, Local ground" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm">
                 </div>
                 <button onclick="try{(window.cupStartMatch||cupStartMatch)()}catch(e){console.log(e)}" id="cup-start-match-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-xl text-sm uppercase tracking-wider shadow">▶ Start Match</button>
-<button type="button" onclick="try{if(typeof saveCupMatchForm==='function')saveCupMatchForm(); alert('Match details saved');}catch(e){}" class="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-xs uppercase tracking-wider">Save Match Details</button>
+<button type="button" onclick="try{var ok=saveCupMatchForm();if(ok)showModal({title:'Match details saved',message:'Your Create Match entries are saved on this device.',icon:'✅'});else showModal({title:'Save failed',message:'Could not save match details. Check device storage and try again.',icon:'⚠️'});}catch(e){showModal({title:'Save failed',message:String(e),icon:'⚠️'});}" class="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-xs uppercase tracking-wider">Save Match Details</button>
 <button type="button" onclick="try{localStorage.removeItem('cup_match_form_v1');localStorage.removeItem('cup_match_teamA');localStorage.removeItem('cup_match_teamB');var ids=['cup-match-name','cup-super-overs','cup-umpires','cup-commentators','cup-venue'];ids.forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});}catch(e){}" class="w-full mt-2 bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 rounded-xl text-xs uppercase tracking-wider">Clear Form</button>
                 </div><!-- /cup-sub-create -->
 
@@ -4691,60 +4697,58 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
     }
     function saveCupTeams() {
         try {
-            // Snapshot first; no team/player object references are shared between records.
             var safe = cupPrepareTeams(JSON.parse(JSON.stringify(cupTeams || [])));
             cupTeams = safe;
             var json = JSON.stringify(safe);
-            // Compatibility snapshot for older app versions and emergency recovery.
-            try { localStorage.setItem(CUP_TEAMS_KEY, json); } catch(e1) {}
-            try { localStorage.setItem('cricket_cup_teams_v1', json); } catch(e2) {}
-            try { localStorage.setItem('cricket_cup_teams_bak', json); } catch(e3) {}
-            try { localStorage.setItem('cricket_cup_teams_updated_at', String(Date.now())); } catch(e4) {}
+            // Synchronous device backup first; a first save never waits for IndexedDB startup.
+            localStorage.setItem(CUP_TEAMS_KEY, json);
+            localStorage.setItem('cricket_cup_teams_v1', json);
+            localStorage.setItem('cricket_cup_teams_bak', json);
+            localStorage.setItem('cricket_cup_teams_updated_at', String(Date.now()));
             cupDbPendingSave = true;
-            if (!cupDbReady || !cupDb) return;
-            cupDbWriteQueue = cupDbWriteQueue.then(function() {
-                return cupDbReplaceAll(safe);
-            }).then(function() {
+            if (!cupDbReady || !cupDb) return Promise.resolve(true);
+            var snapshot = JSON.parse(JSON.stringify(safe));
+            var write = cupDbWriteQueue.then(function() { return cupDbReplaceAll(snapshot); });
+            cupDbWriteQueue = write.then(function() {
                 cupDbPendingSave = false;
                 return true;
-            }).catch(function(err) {
-                console.error('IndexedDB team save failed; local fallback retained', err);
-                try { showModal({ title: 'Local database save warning', message: 'Your changes are in the browser backup, but IndexedDB could not confirm the save. Keep this page open and export a backup before clearing browser data.', icon: '⚠️' }); } catch(e) {}
+            }, function(err) {
+                console.error('IndexedDB team save failed; localStorage backup retained', err);
+                try { showModal({ title: 'Local database save warning', message: 'Team changes are saved in the device backup, but IndexedDB did not confirm. Export a backup before clearing browser data.', icon: '⚠️' }); } catch(e) {}
                 return false;
             });
+            return cupDbWriteQueue;
         } catch(e) {
             console.error('saveCupTeams failed', e);
             try { showModal({ title: 'Save failed', message: 'Teams could not be saved: ' + (e.message || e), icon: '⚠️' }); } catch(e2) {}
+            return Promise.resolve(false);
         }
     }
     function initCupLocalDatabase() {
         cupOpenDatabase().then(function() {
             return cupDbGetAll();
         }).then(function(savedRows) {
-            var localUpdatedAt = 0;
-            try { localUpdatedAt = Number(localStorage.getItem('cricket_cup_teams_updated_at') || 0); } catch(e) {}
-            var dbUpdatedAt = (savedRows || []).reduce(function(max, team) { return Math.max(max, Number(team && team._updatedAt || 0)); }, 0);
-            if (savedRows && savedRows.length && dbUpdatedAt >= localUpdatedAt) {
-                // IndexedDB is authoritative unless a newer fallback snapshot exists.
-                cupTeams = cupPrepareTeams(savedRows);
-                renderCupUI();
-                try { cupLoadSelectedRosters(); } catch(e) {}
-                return cupDbReplaceAll(cupTeams);
-            } else {
-                // First run or newer fallback: migrate the latest local snapshot into IndexedDB.
-                try {
-                    var localRows = JSON.parse(localStorage.getItem(CUP_TEAMS_KEY) || localStorage.getItem('cricket_cup_teams_v1') || '[]');
-                    if (Array.isArray(localRows)) cupTeams = localRows;
-                } catch(e) {}
-                cupTeams = cupPrepareTeams(cupTeams);
-                return cupDbReplaceAll(cupTeams);
-            }
+            var localUpdatedAt = 0, localRows = null;
+            try {
+                localUpdatedAt = Number(localStorage.getItem('cricket_cup_teams_updated_at') || 0);
+                var parsed = JSON.parse(localStorage.getItem(CUP_TEAMS_KEY) || localStorage.getItem('cricket_cup_teams_v1') || '[]');
+                if (Array.isArray(parsed)) localRows = parsed;
+            } catch(e) {}
+            var dbUpdatedAt = (savedRows || []).reduce(function(max, team) {
+                return Math.max(max, Number(team && team._updatedAt || 0));
+            }, 0);
+            // If the user saved while IndexedDB was opening, the local snapshot wins.
+            if (cupDbPendingSave && Array.isArray(localRows)) cupTeams = cupPrepareTeams(localRows);
+            else if (Array.isArray(localRows) && localRows.length && localUpdatedAt >= dbUpdatedAt) cupTeams = cupPrepareTeams(localRows);
+            else if (savedRows && savedRows.length) cupTeams = cupPrepareTeams(savedRows);
+            else cupTeams = cupPrepareTeams(Array.isArray(localRows) ? localRows : cupTeams);
+            renderCupUI();
+            try { cupLoadSelectedRosters(); } catch(e) {}
+            return cupDbReplaceAll(cupTeams);
         }).then(function() {
             cupDbReady = true;
-            if (cupDbPendingSave) {
-                var snapshot = cupPrepareTeams(cupTeams);
-                cupDbWriteQueue = cupDbWriteQueue.then(function() { return cupDbReplaceAll(snapshot); });
-            }
+            cupDbPendingSave = false;
+            return true;
         }).catch(function(err) {
             cupDbReady = false;
             console.warn('IndexedDB unavailable; using localStorage fallback', err);
@@ -5398,17 +5402,14 @@ function cupEditTeamImage(idx) {
         };
         try { cupLoadSelectedRosters(); } catch(e){}
     }
-    // Auto-save on any change in Create Match
+    // Save every Create Match field as soon as it is edited, including team selections.
+    var CUP_MATCH_FORM_FIELDS = ['cup-match-name','cup-match-type','cup-max-overs','cup-super-overs',
+        'cup-team-a','cup-team-b','cup-umpires','cup-commentators','cup-venue'];
     document.addEventListener('change', function(e) {
-        var id = e.target && e.target.id;
-        // Only save explicitly safe fields; avoid leaking team names into other inputs
-        if (id && (id === 'cup-match-name' || id === 'cup-match-type' || id === 'cup-max-overs' || id === 'cup-super-overs' || id === 'cup-umpires' || id === 'cup-commentators' || id === 'cup-venue')) {
-          saveCupMatchForm();
-        }
+        if (e.target && CUP_MATCH_FORM_FIELDS.indexOf(e.target.id) !== -1) saveCupMatchForm();
     });
     document.addEventListener('input', function(e) {
-        var id = e.target && e.target.id;
-        if (id && (id === 'cup-match-name' || id === 'cup-umpires' || id === 'cup-commentators' || id === 'cup-venue')) saveCupMatchForm();
+        if (e.target && CUP_MATCH_FORM_FIELDS.indexOf(e.target.id) !== -1) saveCupMatchForm();
     });
 
     function renderCupUI() {
@@ -5647,6 +5648,7 @@ function cupEditTeamImage(idx) {
         } catch(e) { console.log('syncCupPlayersToScoreboard', e); }
     }
     function cupStartMatch() {
+        try { saveCupMatchForm(); } catch(eSaveForm) {}
         if (cupTeams.length < 2) {
             showModal({ title: 'Need Teams', message: 'Add at least 2 teams first.', icon: '⚠️' });
             return;
@@ -17009,35 +17011,44 @@ function printHistoryMatch(){
     syncStandingsDOM();
     try{ renderHistory(); }catch(e){}
     try{ renderCupUI(); }catch(e){}
-    // Land on Cup only if no live match; otherwise stay on Score
-    try {
-        var live = restored && (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0);
-        if (!live) {
-            switchTab('tournament');
-        } else {
-            switchTab('scoring');
-            pinScoringPad(false);
-            try { renderCupUI(); } catch(e2){}
+    // Restore the exact last page visited. Defaults apply only on a first visit.
+    function getSavedAppPage() {
+        try {
+            var value = localStorage.getItem('cricket_last_tab') || '';
+            if (value.indexOf('page-') === 0) value = value.slice(5);
+            var allowed = ['toss','tournament','scoring','stats','rankings','players','history','reports','quickinfo','livefeed'];
+            return allowed.indexOf(value) !== -1 ? value : '';
+        } catch(e) { return ''; }
+    }
+    function restoreLastAppPage() {
+        var savedPage = getSavedAppPage();
+        if (savedPage) {
+            switchTab(savedPage);
+            if (savedPage !== 'scoring') pinScoringPad(false);
+            try { if (typeof updateView === 'function') updateView(); } catch(e) {}
+            return true;
         }
-    } catch(e){}
-    // Re-assert Score tab after any late Cup paint
-    setTimeout(function(){
-        try {
-            if (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0) {
-                switchTab('scoring');
-                pinScoringPad(false);
-                if (typeof updateView === 'function') updateView();
-            }
-        } catch(e3){}
-    }, 200);
-    setTimeout(function(){
-        try {
-            if (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0) {
-                switchTab('scoring');
-                pinScoringPad(false);
-            }
-        } catch(e4){}
-    }, 600);
+        var live = restored && (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0);
+        switchTab(live ? 'scoring' : 'tournament');
+        if (live) pinScoringPad(false);
+        return false;
+    }
+    try {
+        restoreLastAppPage();
+        try { renderCupUI(); } catch(e2) {}
+    } catch(e) {}
+    // Late paints must not force the user back to Score over their saved page.
+    [200, 600].forEach(function(delay) {
+        setTimeout(function() {
+            try {
+                if (!restoreLastAppPage() && (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0)) {
+                    switchTab('scoring');
+                    pinScoringPad(false);
+                    if (typeof updateView === 'function') updateView();
+                }
+            } catch(e3) {}
+        }, delay);
+    });
     // Ensure cup list paints after layout
     setTimeout(function(){ try { renderCupUI(); } catch(e){} }, 50);
     setTimeout(function(){ try { renderCupUI(); } catch(e){} }, 300);
