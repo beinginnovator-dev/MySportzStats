@@ -2601,6 +2601,39 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
   }
 })();
 </script>
+
+<style id="original-scorer-slide-in-pad-v3">
+  /* Keep the scoring pad in the original scorer's body-level bottom drawer. */
+  body > #scoring-controls-panel.scoring-pad-pinned {
+    display: block !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translate(-50%, 115%) !important;
+    transition: transform 260ms cubic-bezier(.2,.8,.2,1), opacity 180ms ease, visibility 0s linear 260ms !important;
+    will-change: transform;
+  }
+  body.scoring-active:not(.match-result-active) > #scoring-controls-panel.scoring-pad-pinned {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: translate(-50%, 0) !important;
+    transition: transform 260ms cubic-bezier(.2,.8,.2,1), opacity 180ms ease, visibility 0s !important;
+  }
+  body.scoring-active #page-scoring {
+    padding-bottom: max(19rem, calc(19rem + env(safe-area-inset-bottom))) !important;
+  }
+  body > #scoring-controls-panel.scoring-pad-pinned {
+    bottom: 0 !important;
+    padding-bottom: max(.65rem, env(safe-area-inset-bottom)) !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body > #scoring-controls-panel.scoring-pad-pinned {
+      transition: none !important;
+    }
+  }
+</style>
 </head>
 <body class="p-0 m-0" data-theme="light">
 <div id="boundary-toast-container" class="boundary-toast-container"></div>
@@ -6332,22 +6365,39 @@ function cupEditTeamImage(idx) {
 
 
     function pinScoringPad(pin) {
-        // Keep the scoring pad in normal document flow directly below the scoreboard.
-        // Retain this function for legacy callers; it no longer reparents the pad.
         try {
+            try { localStorage.setItem('cricket_pad_pinned', pin ? '1' : '0'); } catch(eP){}
             var pad = document.getElementById('scoring-controls-panel');
-            var ps = document.getElementById('page-scoring');
-            if (pad) {
+            if (!pad) return;
+            try {
+              var ps = document.getElementById('page-scoring');
+              if (ps && !ps.classList.contains('hidden')) {
+                document.body.classList.add('scoring-page');
+                pad.style.display = '';
+              }
+            } catch(eVis){}
+            if (pin) {
+                if (!pad._homeParent) {
+                    pad._homeParent = pad.parentNode;
+                    pad._homeNext = pad.nextSibling;
+                }
+                if (pad.parentNode !== document.body) {
+                    document.body.appendChild(pad);
+                }
+                pad.classList.add('scoring-pad-pinned');
+                document.body.classList.add('scoring-active');
+                pad.style.display = '';
+            } else {
                 pad.classList.remove('scoring-pad-pinned');
-                if (ps && !ps.classList.contains('hidden')) {
-                    pad.classList.remove('hidden');
-                    pad.style.display = 'block';
-                    pad.style.visibility = 'visible';
-                    pad.style.opacity = '1';
-                    pad.style.pointerEvents = 'auto';
+                document.body.classList.remove('scoring-active');
+                if (pad._homeParent && pad.parentNode === document.body) {
+                    if (pad._homeNext && pad._homeNext.parentNode === pad._homeParent) {
+                        pad._homeParent.insertBefore(pad, pad._homeNext);
+                    } else {
+                        pad._homeParent.appendChild(pad);
+                    }
                 }
             }
-            if (pin) document.body.classList.add('scoring-page', 'scoring-active');
         } catch(e) { console.log('pinScoringPad', e); }
     }
 
@@ -16906,7 +16956,6 @@ function printHistoryMatch(){
                 switchTab(lastTab);
             } else if (restored && (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0)) {
                 switchTab('scoring');
-                pinScoringPad(false);
             } else {
                 switchTab('tournament');
             }
