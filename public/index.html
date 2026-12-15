@@ -2604,13 +2604,13 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
 
         <!-- Navigation Tabs -->
         <div id="main-tabbar" class="flex espn-tabbar p-1 rounded-xl mb-1 text-[11px] font-bold gap-0.5 shadow-sm items-stretch" role="tablist" style="position:relative;z-index:99999;pointer-events:auto!important">
-            <button type="button" id="tab-tournament" data-tab="tournament" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('tournament')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-active transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🏆</span><span class="block text-[9px] mt-0.5">Matches</span></button>
-            <button type="button" id="tab-toss" data-tab="toss" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('toss')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🎲</span><span class="block text-[9px] mt-0.5">Toss</span></button>
-            <button type="button" id="tab-scoring" data-tab="scoring" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('scoring')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🏏</span><span class="block text-[9px] mt-0.5">Score</span></button>
-            <button type="button" id="tab-stats" data-tab="stats" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('stats')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">📊</span><span class="block text-[9px] mt-0.5">Stats</span></button>
-            <button type="button" id="tab-rankings" data-tab="rankings" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('rankings')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🥇</span><span class="block text-[9px] mt-0.5">Rank</span></button>
-            <button type="button" id="tab-history" data-tab="history" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('history')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🗓️</span><span class="block text-[9px] mt-0.5">Hist</span></button>
-            <button type="button" id="tab-quickinfo" data-tab="quickinfo" onclick="try{event.preventDefault();event.stopPropagation();}catch(e){};(window.goTab||window.switchTab||function(t){})('quickinfo')" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">⚡</span><span class="block text-[9px] mt-0.5">Dash</span></button>
+            <button type="button" id="tab-tournament" data-tab="tournament" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-active transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🏆</span><span class="block text-[9px] mt-0.5">Matches</span></button>
+            <button type="button" id="tab-toss" data-tab="toss" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🎲</span><span class="block text-[9px] mt-0.5">Toss</span></button>
+            <button type="button" id="tab-scoring" data-tab="scoring" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🏏</span><span class="block text-[9px] mt-0.5">Score</span></button>
+            <button type="button" id="tab-stats" data-tab="stats" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">📊</span><span class="block text-[9px] mt-0.5">Stats</span></button>
+            <button type="button" id="tab-rankings" data-tab="rankings" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🥇</span><span class="block text-[9px] mt-0.5">Rank</span></button>
+            <button type="button" id="tab-history" data-tab="history" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">🗓️</span><span class="block text-[9px] mt-0.5">Hist</span></button>
+            <button type="button" id="tab-quickinfo" data-tab="quickinfo" class="flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-inactive transition-all" style="pointer-events:auto!important;touch-action:manipulation;cursor:pointer"><span class="block text-base leading-none">⚡</span><span class="block text-[9px] mt-0.5">Dash</span></button>
         </div>
 
         <!-- PAGE: CUP — simple teams + create match (first page) -->
@@ -6345,10 +6345,9 @@ function switchTab(tabId) {
         if (tabBtn){ tabBtn.className = "flex-1 py-2 px-0.5 rounded-xl text-center espn-tab-active transition-all"; tabBtn.style.pointerEvents="auto"; }
         try {
             if (tabId === 'tournament') {
-                try { setTimeout(function(){ setCupSubTab('teams'); }, 20); } catch (eTeams0) {}
                 try { var _sp=document.getElementById('cfg-share-poster'); var _sd=document.getElementById('cfg-share-desc'); if(_sp)_sp.value=localStorage.getItem('cricket_share_poster_url')||''; if(_sd)_sd.value=localStorage.getItem('cricket_share_desc')||''; } catch(eShareCfg){}
-                if (typeof setCupSubTab === 'function') setCupSubTab('create');
-                else if (window.setCupSubTab) window.setCupSubTab('create');
+                if (typeof setCupSubTab === 'function') setCupSubTab('teams');
+                else if (window.setCupSubTab) window.setCupSubTab('teams');
             }
             if (tabId === 'scoring') {
                 var sb = document.getElementById('scoreboard-card');
@@ -17706,8 +17705,14 @@ body:not(.scoring-active) #scoring-controls-panel {
       var id = btn.getAttribute('data-tab') || (btn.id||'').replace(/^tab-/,'');
       if (!id) return;
       ev.preventDefault();
+      ev.stopPropagation();
+      try {
+        document.body.classList.remove('modal-open');
+        var modal = document.getElementById('app-modal');
+        if (modal) { modal.classList.add('hidden'); modal.style.display = 'none'; }
+      } catch(e){}
       goTab(id);
-    }, false);
+    }, true);
   }
 
   // ---- Ensure page buttons fire (delegate for common Cup actions) ----
@@ -17752,7 +17757,6 @@ body:not(.scoring-active) #scoring-controls-panel {
   function boot(){
     exportFns();
     bindTabBar();
-    bindPageActions();
     clearStuckOverlays();
     // Default: show Cup tab content interactive
     try {
@@ -19614,63 +19618,12 @@ body[data-theme="dark"] #quickinfo-content .text-emerald-400 {
 
 
 <script id="v68-tabs-fix">
+/* Legacy duplicate click bindings removed. Original inline Cup actions and
+   the single main-tab delegate in app-interaction-fix are authoritative. */
 (function(){
-  function fixTabs(){
-    try {
-      document.querySelectorAll("button[data-tab], #tab-tournament, #tab-toss, #tab-scoring, #tab-stats, #tab-rankings, #tab-history, #tab-quickinfo").forEach(function(btn){
-        if (btn.getAttribute("data-v68") === "1") return;
-        btn.setAttribute("data-v68", "1");
-        btn.addEventListener("click", function(e){
-          try { e.preventDefault(); e.stopPropagation(); } catch(err){}
-          var t = btn.getAttribute("data-tab") || (btn.id || "").replace(/^tab-/, "");
-          try { document.body.classList.remove("modal-open"); } catch(e1){}
-          try {
-            var m = document.getElementById("app-modal");
-            if (m) { m.classList.add("hidden"); m.style.display = "none"; }
-          } catch(e2){}
-          try {
-            if (typeof window.goTab === "function") window.goTab(t);
-            else if (typeof window.switchTab === "function") window.switchTab(t);
-          } catch(e3){ console.log(e3); }
-        }, true);
-      });
-    } catch(e){}
-    // Cup / Matches action buttons
-    try {
-      [
-        ["cup-subtab-create", function(){ (window.setCupSubTab||setCupSubTab)("create"); }],
-        ["cup-subtab-settings", function(){ (window.setCupSubTab||setCupSubTab)("settings"); }],
-        ["cup-subtab-ui", function(){ (window.setCupSubTab||setCupSubTab)("ui"); }],
-        ["cup-subtab-tournament", function(){ (window.setCupSubTab||setCupSubTab)("tournament"); }],
-        ["cup-start-match-btn", function(){ (window.cupStartMatch||cupStartMatch)(); }]
-      ].forEach(function(pair){
-        var el = document.getElementById(pair[0]);
-        if (!el || el.getAttribute("data-v68")==="1") return;
-        el.setAttribute("data-v68","1");
-        el.addEventListener("click", function(e){
-          try { e.preventDefault(); e.stopPropagation(); } catch(err){}
-          try { pair[1](); } catch(err2){ console.log(err2); }
-        }, true);
-      });
-      // cupAddTeam by onclick scan
-      document.querySelectorAll("button").forEach(function(b){
-        var oc = b.getAttribute("onclick") || "";
-        if (oc.indexOf("cupAddTeam") >= 0 && b.getAttribute("data-v68") !== "1") {
-          b.setAttribute("data-v68","1");
-          b.addEventListener("click", function(e){
-            try { e.preventDefault(); e.stopPropagation(); } catch(err){}
-            try { (window.cupAddTeam||cupAddTeam)(); } catch(err2){ console.log(err2); }
-          }, true);
-        }
-      });
-    } catch(e){}
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(fixTabs, 100); setTimeout(fixTabs, 800); });
-  else { setTimeout(fixTabs, 100); setTimeout(fixTabs, 800); }
-  try { window.cupAddTeam = window.cupAddTeam || (typeof cupAddTeam === "function" ? cupAddTeam : null); } catch(e){}
-  try { window.setCupSubTab = window.setCupSubTab || (typeof setCupSubTab === "function" ? setCupSubTab : null); } catch(e){}
-  try { window.cupStartMatch = window.cupStartMatch || (typeof cupStartMatch === "function" ? cupStartMatch : null); } catch(e){}
-  try { window.goTab = window.goTab || window.switchTab; } catch(e){}
+  try { if (typeof cupAddTeam === 'function') window.cupAddTeam = cupAddTeam; } catch(e){}
+  try { if (typeof setCupSubTab === 'function') window.setCupSubTab = setCupSubTab; } catch(e){}
+  try { if (typeof cupStartMatch === 'function') window.cupStartMatch = cupStartMatch; } catch(e){}
 })();
 </script>
 
