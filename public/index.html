@@ -5471,9 +5471,8 @@ function cupEditTeamImage(idx) {
         names = names.filter(function(n){ return String(n||'').trim() && !/^Player\s*\d+/i.test(String(n)); }).slice(0, 20);
         while (names.length < count && names.length < 20) names.push('');
         names = names.slice(0, Math.min(20, Math.max(count, names.length)));
-        if (t) { t.players = sidePlayers.filter(function(p){ return (p.name||'').trim() && !isDefaultPlayerName(p.name); }).map(function(p){
-                    return { name: (p.name||'').trim(), role: p.role||'allrounder', arm: p.arm||'right' };
-                }); saveCupTeams(); }
+        // Resizing the visible squad editor is display-only. Never overwrite
+        // the saved squad from a temporary/previous scoreboard player array.
         cupRenderPlayerInputs(side, names);
         syncCupToScoreboardSettings();
         syncCupPlayersToScoreboard();
@@ -6558,37 +6557,13 @@ function switchTab(tabId) {
         for (var i = 0; i < names.length; i++) if (isDefaultPlayerName(names[i])) def++;
         return def >= Math.ceil(names.length * 0.7);
     }
+    // Team & Squad is the single source of truth for roster names.
+    // Match setup/configuration must never write the live scoreboard's player list
+    // back into a saved team: the scoreboard may still contain the previous match.
     function syncScoreboardPlayersToCup() {
-        try {
-            var aName = (teamConfig && teamConfig.A && teamConfig.A.name) || (document.getElementById('cfg-teamA-name') || {}).value || '';
-            var bName = (teamConfig && teamConfig.B && teamConfig.B.name) || (document.getElementById('cfg-teamB-name') || {}).value || '';
-            function pushSide(side, teamName) {
-                if (!teamName) return;
-                var t = findCupTeam(teamName);
-                var sidePlayers = (players || []).filter(function(p){ return p.team === side; });
-                var names = sidePlayers.map(function(p){ return (p.name || '').trim(); }).filter(function(n){ return n && !isDefaultPlayerName(n); });
-                if (!names.length) return; // do not write empty/Player defaults back to cup
-                var sbDefault = rosterLooksDefault(names);
-                // Never wipe a saved cup squad with generic Player 1/2/3 defaults
-                if (t && t.players && t.players.length) {
-                    var cupDefault = rosterLooksDefault(t.players);
-                    if (sbDefault && !cupDefault) return; // protect real cup names
-                    if (sbDefault && cupDefault) return; // both default — leave cup as-is
-                    // Only update cup when scoreboard has real custom names
-                    if (sbDefault) return;
-                }
-                if (!t) {
-                    if (sbDefault) return; // don't create junk teams from defaults
-                    t = { name: teamName, players: [], logo: generateTeamLogo(teamName, usedLogoColors()) };
-                    cupTeams.push(t);
-                }
-                t.players = names.slice();
-            }
-            pushSide('A', aName);
-            pushSide('B', bName);
-            saveCupTeams();
-            try { renderCupUI(); } catch(e){}
-        } catch(e) { console.log('syncScoreboardPlayersToCup', e); }
+        // Intentionally read-only. Squad edits are saved only by cupOnPlayerNameEdit
+        // or the Teams → Edit Players dialog, both of which target a specific team.
+        return false;
     }
 
     function toggleConfig() {
