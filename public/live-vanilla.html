@@ -53,7 +53,7 @@ var val=function(){for(var i=0;i<arguments.length;i++){var x=arguments[i];if(x!=
 var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var num=function(x){var n=Number(x);return Number.isFinite(n)?n:0};
 var table=function(headers,rows){return '<table><thead><tr>'+headers.map(function(h){return '<th>'+esc(h)+'</th>'}).join('')+'</tr></thead><tbody>'+(rows.length?rows.map(function(row){return '<tr>'+row.map(function(c){return '<td>'+esc(c==null?'—':c)+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td colspan="'+headers.length+'" class="empty">No data available yet</td></tr>')+'</tbody></table>'};
-var arr=function(){for(var i=0;i<arguments.length;i++)if(Array.isArray(arguments[i]))return arguments[i];return []};
+var arr=function(){for(var i=0;i<arguments.length;i++)if(Array.isArray(arguments[i])&&arguments[i].length)return arguments[i];return []};
 function showTab(name){document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.dataset.tab===name)});document.querySelectorAll('.panel').forEach(function(p){p.hidden=p.id!=='panel-'+name});if(name==='chat')loadChat();if(name==='viewers')renderViewers()}
 document.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){showTab(b.dataset.tab)})});
 document.querySelectorAll('[data-cap]').forEach(function(b){b.addEventListener('click',function(){cap=b.dataset.cap;document.querySelectorAll('[data-cap]').forEach(function(x){x.classList.toggle('on',x===b)});renderCaps()})});
