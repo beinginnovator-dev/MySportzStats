@@ -2532,6 +2532,75 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
 }
 #history-detail-modal .sticky{position:sticky!important;top:0!important}
 </style>
+
+<style id="mobile-modal-centering-and-scorepad-accessibility">
+  /* Keep every shared app popup fully visible and centred on phones. */
+  #app-modal:not(.hidden) {
+    position: fixed !important;
+    inset: var(--app-modal-top, 0px) 0 auto 0 !important;
+    height: var(--app-modal-height, 100dvh) !important;
+    min-height: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+    overscroll-behavior: contain;
+  }
+  #app-modal:not(.hidden) > .app-modal-card {
+    width: min(100%, 28rem) !important;
+    max-height: min(82dvh, 640px) !important;
+    max-height: min(calc(var(--app-modal-height, 100dvh) - 24px), 640px) !important;
+    margin: auto !important;
+    flex: 0 1 auto !important;
+    overflow: hidden !important;
+  }
+  #app-modal:not(.hidden) #modal-message {
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+  /* Preserve the original scorer pad and leave the actions beneath it scrollable. */
+  body.scoring-active #scoring-controls-panel {
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: env(safe-area-inset-bottom, 0px) !important;
+    transform: translateX(-50%) !important;
+    width: min(100%, 28rem) !important;
+    z-index: 100 !important;
+  }
+  body.scoring-active #page-scoring {
+    padding-bottom: max(13rem, calc(13rem + env(safe-area-inset-bottom))) !important;
+  }
+  @media (max-width: 480px) {
+    #app-modal:not(.hidden) > .app-modal-card {
+      padding: 1.1rem !important;
+    }
+  }
+</style>
+<script id="mobile-modal-visual-viewport">
+(function () {
+  function syncModalViewport() {
+    try {
+      var vv = window.visualViewport;
+      var top = vv ? Math.max(0, vv.offsetTop || 0) : 0;
+      var height = vv ? Math.max(240, vv.height || window.innerHeight) : window.innerHeight;
+      document.documentElement.style.setProperty('--app-modal-top', top + 'px');
+      document.documentElement.style.setProperty('--app-modal-height', height + 'px');
+    } catch (e) {}
+  }
+  syncModalViewport();
+  window.addEventListener('resize', syncModalViewport, { passive: true });
+  window.addEventListener('orientationchange', syncModalViewport, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncModalViewport, { passive: true });
+    window.visualViewport.addEventListener('scroll', syncModalViewport, { passive: true });
+  }
+})();
+</script>
 </head>
 <body class="p-0 m-0" data-theme="light">
 <div id="boundary-toast-container" class="boundary-toast-container"></div>
