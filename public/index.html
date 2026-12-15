@@ -4693,27 +4693,8 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
         if (armEl) armEl.value = 'right';
         cupRenderNewPlayersList();
         try { nameEl.focus(); } catch (e) {}
-        // Immediate save so name appears in one go
-        try {
-            // Update the team currently being edited in cupTeams
-            var editing = (document.getElementById('cup-edit-team') || {}).value || (document.getElementById('cup-team-name') || {}).value || '';
-            if (editing && typeof findCupTeam === 'function') {
-                var t = findCupTeam(editing);
-                if (t) {
-                    t.players = JSON.parse(JSON.stringify(__cupNewPlayers || []));
-                    if (typeof saveCupTeams === 'function') saveCupTeams();
-                }
-            }
-            if (typeof saveCupTeams === 'function') saveCupTeams();
-            var aSel = (document.getElementById('cup-team-a') || {}).value;
-            var bSel = (document.getElementById('cup-team-b') || {}).value;
-            if (aSel || bSel) {
-                if (typeof syncCupPlayersToScoreboard === 'function') syncCupPlayersToScoreboard(aSel, bSel);
-            }
-            // Force scoreboard refresh
-            try { if (typeof initSelectors === 'function') initSelectors(); } catch(eI){}
-            try { if (typeof updateView === 'function') updateView(); } catch(eU){}
-        } catch(eSync){}
+        // Keep new-team player entry as an isolated draft.
+        // Do not mutate an existing team or sync match rosters until Add Team is pressed.
     }
     function cupRemoveNewPlayerRow(i) {
         __cupNewPlayers.splice(i, 1);
