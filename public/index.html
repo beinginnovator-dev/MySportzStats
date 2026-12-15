@@ -20445,5 +20445,22 @@ body[data-theme="amazing"] .app-modal-card * { color:inherit; }
 }
 </style>
 
+
+<script>
+/* Keep the live over strip directly below the main scoreboard card. */
+(function(){
+  function placeThisOverStrip(){
+    var balls=document.getElementById('current-over-balls');
+    var card=document.getElementById('scoreboard-card');
+    if(!balls||!card) return;
+    var strip=balls.parentElement;
+    if(!strip||strip.classList.contains('cp-this-over-strip')) return;
+    strip.classList.add('cp-this-over-strip');
+    card.insertAdjacentElement('afterend',strip);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',placeThisOverStrip,{once:true});
+  else placeThisOverStrip();
+})();
+</script>
 </body>
 </html>
