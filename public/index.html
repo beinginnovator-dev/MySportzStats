@@ -20797,5 +20797,74 @@ body[data-theme="amazing"] .app-modal-card * { color:inherit; }
 #history-detail-content table.stats-table td:last-child { min-width:90px; }
 </style>
 
+
+<style id="mysportz-history-layout-fix-2026-12-15">
+/* History modal: keep the existing visual design; correct only table sizing and over-feed flow. */
+#history-detail-content .fow-table,
+#history-detail-content table:has(#fow-rows) {
+  width:max-content!important; min-width:700px!important; max-width:none!important;
+  table-layout:auto!important; border-collapse:collapse!important; border-spacing:0!important;
+}
+#history-detail-content .fow-table th,
+#history-detail-content .fow-table td,
+#history-detail-content table:has(#fow-rows) th,
+#history-detail-content table:has(#fow-rows) td {
+  white-space:nowrap!important; word-break:normal!important; overflow-wrap:normal!important;
+  min-width:0!important; width:auto!important; vertical-align:middle!important;
+}
+#history-detail-content .fow-table th:nth-child(1),
+#history-detail-content .fow-table td:nth-child(1) { min-width:38px!important; width:38px!important; }
+#history-detail-content .fow-table th:nth-child(2),
+#history-detail-content .fow-table td:nth-child(2) { min-width:48px!important; width:48px!important; }
+#history-detail-content .fow-table th:nth-child(3),
+#history-detail-content .fow-table td:nth-child(3) { min-width:132px!important; width:132px!important; }
+#history-detail-content .fow-table th:nth-child(4),
+#history-detail-content .fow-table td:nth-child(4) { min-width:175px!important; width:175px!important; }
+#history-detail-content .fow-table th:nth-child(5),
+#history-detail-content .fow-table td:nth-child(5) { min-width:125px!important; width:125px!important; }
+#history-detail-content .fow-table th:nth-child(6),
+#history-detail-content .fow-table td:nth-child(6) { min-width:62px!important; width:62px!important; }
+#history-detail-content .fow-table th:nth-child(7),
+#history-detail-content .fow-table td:nth-child(7) { min-width:92px!important; width:92px!important; }
+
+/* Batting/bowling scorecards: remove forced oversized columns while retaining readable names. */
+#history-detail-content table.stats-table {
+  width:max-content!important; min-width:620px!important; max-width:none!important;
+  table-layout:auto!important;
+}
+#history-detail-content table.stats-table th:first-child,
+#history-detail-content table.stats-table td:first-child {
+  min-width:132px!important; width:132px!important; white-space:nowrap!important;
+}
+#history-detail-content table.stats-table th:not(:first-child),
+#history-detail-content table.stats-table td:not(:first-child) {
+  min-width:54px!important; width:auto!important; white-space:nowrap!important;
+}
+#history-detail-content table.stats-table th:nth-child(6),
+#history-detail-content table.stats-table td:nth-child(6) { min-width:88px!important; }
+
+/* Ball-by-ball over summary must show chips in one horizontal row, not a vertical stack. */
+#history-detail-content #over-feed-list { height:auto!important; min-height:0!important; }
+#history-detail-content #over-feed-list > div {
+  height:auto!important; min-height:0!important; max-height:none!important;
+}
+#history-detail-content #over-feed-list .flex {
+  display:flex!important; flex-direction:row!important; align-items:center!important;
+}
+#history-detail-content #over-feed-list .flex.justify-between {
+  justify-content:space-between!important; flex-wrap:nowrap!important; gap:10px!important;
+}
+#history-detail-content #over-feed-list .flex.gap-2 {
+  flex-direction:row!important; flex-wrap:nowrap!important; justify-content:flex-start!important;
+  align-items:center!important; gap:8px!important; width:100%!important;
+  overflow-x:auto!important; overflow-y:hidden!important; white-space:nowrap!important;
+}
+#history-detail-content #over-feed-list .flex.gap-2 > span {
+  display:inline-flex!important; flex:0 0 32px!important;
+  width:32px!important; min-width:32px!important; height:32px!important;
+  align-items:center!important; justify-content:center!important;
+}
+</style>
+
 </body>
 </html>
