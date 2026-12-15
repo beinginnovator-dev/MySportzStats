@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MySportStats - Team & Player Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1a73e8">
+</head>
+<body>
+  <header>
+    <h1>MySportStats</h1>
+    <nav>
+      <button data-page="teams">Teams</button>
+      <button data-page="matches">Matches</button>
+      <button data-page="scoring">Scoring</button>
+      <button data-page="stats">Stats</button>
+    </nav>
+  </header>
+
+  <main id="app">
+    <!-- Pages will be injected or toggled here -->
+    <section id="page-teams" class="page">
+      <h2>Teams</h2>
+      <button id="btn-new-team">+ Create Team</button>
+      <div id="teams-list"></div>
+      <div id="team-form" class="form-panel" style="display:none;">
+        <h3>New Team</h3>
+        <input type="text" id="team-name" placeholder="Team Name" required>
+        <h4>Players (enter names, one per line or add more)</h4>
+        <div id="player-inputs">
+          <div class="player-row">
+            <input type="text" class="player-name" placeholder="Player Name">
+            <input type="number" class="player-number" placeholder="#">
+          </div>
+        </div>
+        <button type="button" id="add-player-row">+ Add Player</button>
+        <button id="save-team">Save Team</button>
+        <button id="cancel-team">Cancel</button>
+      </div>
+    </section>
+
+    <section id="page-matches" class="page" style="display:none;">
+      <h2>Matches</h2>
+      <button id="btn-new-match">+ Create Match</button>
+      <div id="matches-list"></div>
+      <div id="match-form" class="form-panel" style="display:none;">
+        <h3>New Match</h3>
+        <label>Home Team: <select id="home-team"></select></label>
+        <label>Away Team: <select id="away-team"></select></label>
+        <label>Date: <input type="date" id="match-date"></label>
+        <label>Venue: <input type="text" id="match-venue" placeholder="Venue"></label>
+        <div id="match-notes">
+          <label>Notes / Initial Score: <textarea id="match-notes-text" placeholder="Optional notes"></textarea></label>
+        </div>
+        <button id="save-match">Save Match</button>
+        <button id="cancel-match">Cancel</button>
+      </div>
+    </section>
+
+    <section id="page-scoring" class="page" style="display:none;">
+      <h2>Scoring</h2>
+      <div id="scoring-selector">
+        <label>Select Match: <select id="scoring-match"></select></label>
+      </div>
+      <div id="scoring-board"></div>
+    </section>
+
+    <section id="page-stats" class="page" style="display:none;">
+      <h2>Stats</h2>
+      <div id="stats-content"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
