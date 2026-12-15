@@ -1,46 +1,52 @@
-/* MySportzStats simplified scorer skin — native CSS, no framework dependency */
-:root{color-scheme:light;--mss-green:#087f68;--mss-green-soft:#e8f5f1;--mss-ink:#17252f;--mss-muted:#64727d;--mss-line:#dce5e8;--mss-page:#f5f8f8}
-html,body{background:var(--mss-page)!important;color:var(--mss-ink)!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
-body[data-theme],body[data-theme="amazing"]{background:var(--mss-page)!important;color:var(--mss-ink)!important}
-.app-shell{max-width:760px!important;background:transparent!important;padding:12px 14px 30px!important}
-.espn-header{background:#fff!important;color:var(--mss-ink)!important;border:1px solid var(--mss-line)!important;border-radius:14px!important;box-shadow:0 2px 8px rgba(20,45,55,.05)!important;padding:14px!important}
-.espn-header *{color:var(--mss-ink)!important}
+/* MySportzStats — Simple Light scorer skin. Native CSS only. */
+:root{color-scheme:light;--mss-bg:#f4f7f6;--mss-surface:#fff;--mss-soft:#f7faf9;--mss-text:#172b27;--mss-muted:#667873;--mss-line:#dce7e3;--mss-green:#087f68;--mss-green-soft:#e8f5f1;--mss-shadow:0 2px 8px rgba(18,48,40,.05)}
+html,body{background:var(--mss-bg)!important;color:var(--mss-text)!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
+body[data-theme],body.theme-dark,html.dark{background:var(--mss-bg)!important;color:var(--mss-text)!important}
+.app-shell{max-width:760px!important;padding:12px!important;background:transparent!important}
+.espn-header{background:var(--mss-surface)!important;color:var(--mss-text)!important;border:1px solid var(--mss-line)!important;border-radius:12px!important;box-shadow:var(--mss-shadow)!important;padding:14px!important}
+.espn-header *{color:var(--mss-text)!important}
 #header-match-desc{color:var(--mss-green)!important}
-#innings-banner{background:var(--mss-green-soft)!important;color:#075b4d!important;border:1px solid #b8ded2!important}
-#main-tabbar.espn-tabbar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:6px!important;background:#fff!important;border:1px solid var(--mss-line)!important;border-radius:13px!important;box-shadow:0 2px 8px rgba(20,45,55,.05)!important}
-#main-tabbar button{background:#f3f6f6!important;color:#52616b!important;border:0!important;border-radius:9px!important;box-shadow:none!important;min-height:48px!important}
+#innings-banner{background:var(--mss-green-soft)!important;color:var(--mss-green)!important;border:1px solid #c8e8dc!important}
+#main-tabbar.espn-tabbar,#main-tabbar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:6px!important;background:#fff!important;border:1px solid var(--mss-line)!important;border-radius:12px!important;box-shadow:var(--mss-shadow)!important}
+#main-tabbar button{min-width:0!important;min-height:48px!important;border:0!important;border-radius:8px!important;background:#f4f7f6!important;color:#53645e!important;box-shadow:none!important;font:650 11px/1.2 system-ui,sans-serif!important}
+#main-tabbar button span:first-child{font-size:17px!important}
 #main-tabbar button.espn-tab-active{background:var(--mss-green)!important;color:#fff!important}
-#main-tabbar button.espn-tab-inactive{background:#f3f6f6!important;color:#52616b!important}
-#main-tabbar button span:first-child{font-size:16px!important}
-.theme-card,.theme-panel,#page-tournament .rounded-2xl,#page-tournament .rounded-xl,#page-toss .rounded-2xl,#page-toss .rounded-xl,#page-stats .rounded-2xl,#page-stats .rounded-xl,#page-rankings .rounded-2xl,#page-rankings .rounded-xl,#page-history .rounded-2xl,#page-history .rounded-xl,#page-quickinfo .rounded-2xl,#page-quickinfo .rounded-xl,#page-livefeed .rounded-2xl,#page-livefeed .rounded-xl{background:#fff!important;color:var(--mss-ink)!important;border:1px solid var(--mss-line)!important;border-radius:14px!important;box-shadow:0 2px 8px rgba(20,45,55,.045)!important}
-#page-tournament,#page-toss,#page-stats,#page-rankings,#page-history,#page-players,#page-quickinfo,#page-livefeed,#page-reports{color:var(--mss-ink)!important}
-#page-tournament h1,#page-tournament h2,#page-tournament h3,#page-toss h1,#page-toss h2,#page-stats h1,#page-stats h2,#page-rankings h1,#page-rankings h2,#page-history h1,#page-history h2{color:var(--mss-ink)!important}
-#page-tournament p,#page-toss p,#page-stats p,#page-rankings p,#page-history p{color:var(--mss-muted)}
-#page-tournament button,#page-toss button,#page-stats button,#page-rankings button,#page-history button,#page-quickinfo button,#page-livefeed button{border-radius:10px!important;box-shadow:none!important}
-#page-tournament button.bg-indigo-600,#page-tournament button.bg-purple-600,#page-tournament button.bg-violet-600,#page-tournament button.bg-blue-600{background:var(--mss-green)!important;color:#fff!important}
-#page-rankings #rankings-orange-full,#page-rankings #rankings-purple-full{background:#fff!important;color:var(--mss-ink)!important;border:1px solid var(--mss-line)!important;box-shadow:none!important}
-#page-rankings #rankings-orange-cap,#page-rankings #rankings-purple-cap{background:#fff!important;color:var(--mss-ink)!important}
-#page-rankings #rankings-orange-cap>*,#page-rankings #rankings-purple-cap>*{background:#f7f9f9!important;color:var(--mss-ink)!important;border:1px solid var(--mss-line)!important;border-radius:10px!important}
-#page-rankings .rank-tab-active{background:var(--mss-green)!important;color:#fff!important}
-#page-rankings .rank-tab-inactive{background:#eef2f3!important;color:#43525c!important}
-#scoreboard-card{background:#fff!important;color:var(--mss-ink)!important;border:1px solid var(--mss-line)!important;border-radius:14px!important;box-shadow:0 2px 9px rgba(20,45,55,.06)!important}
-#scoreboard-card *{color:var(--mss-ink)!important}
-#scoreboard-card .text-slate-400,#scoreboard-card .text-slate-500{color:#687781!important}
+#main-tabbar button.espn-tab-inactive{background:#f4f7f6!important;color:#53645e!important}
+#main-tabbar button:focus-visible{outline:3px solid #e3b64d!important;outline-offset:2px!important}
+@media(min-width:700px){#main-tabbar.espn-tabbar,#main-tabbar{grid-template-columns:repeat(7,minmax(0,1fr))!important}}
+#page-tournament,#page-toss,#page-scoring,#page-stats,#page-livefeed,#page-rankings,#page-players,#page-history,#page-quickinfo,#page-reports{color:var(--mss-text)!important}
+#page-tournament .theme-card,#page-tournament .theme-panel,#page-toss .theme-card,#page-toss .theme-panel,#page-stats .theme-card,#page-stats .theme-panel,#page-rankings .theme-card,#page-rankings .theme-panel,#page-history .theme-card,#page-history .theme-panel,#page-players .theme-card,#page-players .theme-panel,#page-quickinfo .theme-card,#page-quickinfo .theme-panel,#page-livefeed .theme-card,#page-livefeed .theme-panel,#scoring-tools-panel .theme-card,#scoring-tools-panel .theme-panel{background:#fff!important;color:var(--mss-text)!important;border:1px solid var(--mss-line)!important;border-radius:12px!important;box-shadow:var(--mss-shadow)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#page-tournament h1,#page-tournament h2,#page-tournament h3,#page-toss h1,#page-toss h2,#page-toss h3,#page-stats h1,#page-stats h2,#page-stats h3,#page-rankings h1,#page-rankings h2,#page-rankings h3,#page-history h1,#page-history h2,#page-history h3,#page-players h1,#page-players h2,#page-players h3,#page-quickinfo h1,#page-quickinfo h2,#page-quickinfo h3{color:var(--mss-text)!important}
+#page-tournament p,#page-toss p,#page-stats p,#page-rankings p,#page-history p,#page-players p,#page-quickinfo p,#page-tournament .theme-muted,#page-toss .theme-muted,#page-stats .theme-muted,#page-rankings .theme-muted{color:var(--mss-muted)!important}
+#scoreboard-card{background:#fff!important;color:var(--mss-text)!important;border:1px solid var(--mss-line)!important;border-radius:14px!important;box-shadow:var(--mss-shadow)!important}
+#scoreboard-card *{color:var(--mss-text)!important;text-shadow:none!important}
+#scoreboard-card .text-slate-400,#scoreboard-card .text-slate-500{color:var(--mss-muted)!important}
 #scoreboard-card .text-emerald-400,#scoreboard-card .text-emerald-300{color:var(--mss-green)!important}
-#scoreboard-card .text-amber-300,#scoreboard-card .text-amber-200{color:#9a6500!important}
-#scoreboard-card .text-sky-300,#scoreboard-card .text-sky-200{color:#176b87!important}
-#dual-team-scores>div,#striker-card,#bowler-card{background:#f7f9f9!important;color:var(--mss-ink)!important;border:1px solid var(--mss-line)!important;border-radius:12px!important;box-shadow:none!important}
-#striker-card *,#bowler-card *{color:var(--mss-ink)!important}
-#select-striker,#select-nonstriker,#select-bowler,#striker-card select,#bowler-card select{background:#fff!important;color:var(--mss-ink)!important;border:1px solid #cbd7da!important}
-#sb-match-type,#sb-innings-line{color:var(--mss-green)!important}
-#scoring-controls-panel{background:#fff!important;color:var(--mss-ink)!important;border:1px solid var(--mss-line)!important;border-radius:14px 14px 0 0!important;box-shadow:0 -3px 14px rgba(20,45,55,.08)!important}
-#scoring-controls-panel .score-btn,#scoring-controls-panel button{background:#e9eff0!important;color:#263640!important;border:1px solid #d5dfe1!important;border-radius:10px!important;box-shadow:none!important;min-height:48px}
-#scoring-controls-panel button[onclick*="recordDelivery(0"]{background:#e9eff0!important;color:#263640!important}
-#scoring-controls-panel button[onclick*="promptDirWheel(1"],#scoring-controls-panel button[onclick*="promptDirWheel(2"],#scoring-controls-panel button[onclick*="promptDirWheel(3"]{background:#e8f0f2!important;color:#17556b!important}
-#scoring-controls-panel button[onclick*="promptDirWheel(4"],#scoring-controls-panel button[onclick*="promptDirWheel(6"]{background:var(--mss-green)!important;color:#fff!important}
-#scoring-controls-panel button[onclick*="wide"],#scoring-controls-panel button[onclick*="promptNoBall"],#scoring-controls-panel button[onclick*="promptLegBye"]{background:#edf1f2!important;color:#344650!important}
-#scoring-controls-panel button[onclick*="initiateWicket"]{background:#c83e3e!important;color:#fff!important}
-input,select,textarea{border-color:#cbd7da!important;border-radius:9px!important}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8ccdbb!important;outline-offset:2px!important}
-@media(min-width:700px){.app-shell{max-width:900px!important;padding:18px 20px 36px!important}#main-tabbar.espn-tabbar{grid-template-columns:repeat(7,minmax(0,1fr))!important}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+#scoreboard-card .text-amber-300,#scoreboard-card .text-amber-200{color:#986516!important}
+#scoreboard-card .text-sky-300,#scoreboard-card .text-sky-200{color:#176b91!important}
+#dual-team-scores>div,#classic-team-scores>div,#striker-card,#bowler-card{background:var(--mss-soft)!important;color:var(--mss-text)!important;border:1px solid var(--mss-line)!important;border-radius:10px!important;box-shadow:none!important}
+#striker-card *,#bowler-card *{color:var(--mss-text)!important}
+#striker-card select,#bowler-card select,#select-striker,#select-bowler,#select-nonstriker{background:#fff!important;color:var(--mss-text)!important;border:1px solid #cbd8d3!important;border-radius:8px!important}
+#current-run-rate,#sb-match-type,#sb-innings-line{color:var(--mss-green)!important}
+#scoring-controls-panel{background:#fff!important;color:var(--mss-text)!important;border:1px solid var(--mss-line)!important;border-radius:14px 14px 0 0!important;box-shadow:0 -4px 18px rgba(18,48,40,.10)!important}
+body.scoring-active #scoring-controls-panel{max-width:760px!important}
+#scoring-controls-panel .score-btn,#scoring-controls-panel button{background:#eaf1ee!important;background-image:none!important;color:#23443b!important;border:1px solid #d5e2dc!important;border-radius:10px!important;box-shadow:none!important;text-shadow:none!important;min-height:48px!important;font-weight:750!important}
+#scoring-controls-panel button[onclick*="recordDelivery(0"]{background:#edf1ef!important;color:#33443e!important}
+#scoring-controls-panel button[onclick*="promptDirWheel(1"],#scoring-controls-panel button[onclick*="promptDirWheel(2"],#scoring-controls-panel button[onclick*="promptDirWheel(3"]{background:#e7f3ee!important;color:#087f68!important}
+#scoring-controls-panel button[onclick*="promptDirWheel(4"],#scoring-controls-panel button[onclick*="promptDirWheel(6"]{background:#d8eee5!important;color:#075f50!important}
+#scoring-controls-panel button[onclick*="wide"],#scoring-controls-panel button[onclick*="promptNoBall"],#scoring-controls-panel button[onclick*="promptLegBye"]{background:#f0f2f5!important;color:#4b5563!important}
+#scoring-controls-panel button[onclick*="initiateWicket"]{background:#b93838!important;color:#fff!important;border-color:#b93838!important}
+#scoring-controls-panel button:active{transform:translateY(1px)!important;filter:brightness(.97)!important}
+#page-rankings #rankings-orange-full,#page-rankings #rankings-purple-full{background:#fff!important;color:var(--mss-text)!important;border:1px solid var(--mss-line)!important;border-top:3px solid var(--mss-green)!important;box-shadow:var(--mss-shadow)!important}
+#rankings-orange-cap>*,#rankings-purple-cap>*{background:#f7faf9!important;color:var(--mss-text)!important;border:1px solid var(--mss-line)!important;border-radius:10px!important}
+#page-rankings .rank-tab-active{background:var(--mss-green)!important;color:#fff!important}
+#page-rankings .rank-tab-inactive{background:#edf2ef!important;color:#53645e!important}
+#page-tournament input,#page-tournament select,#page-tournament textarea,#page-toss input,#page-toss select,#page-toss textarea,#page-quickinfo input,#page-quickinfo select,#page-quickinfo textarea{background:#fff!important;color:var(--mss-text)!important;border:1px solid #cbd8d3!important;border-radius:8px!important;box-shadow:none!important}
+#page-tournament button,#page-toss button,#page-stats button,#page-rankings button,#page-history button,#page-players button{background-image:none!important;box-shadow:none!important;text-shadow:none!important;border-radius:9px!important}
+.stats-table th,.stats-table td{border-color:var(--mss-line)!important}
+.stats-table th{background:#f1f6f3!important;color:#38544b!important}
+.stats-table td{background:#fff!important;color:var(--mss-text)!important}
+#app-modal .app-modal-card{background:#fff!important;color:var(--mss-text)!important;border:1px solid var(--mss-line)!important}
+#app-modal .app-modal-card *{color:var(--mss-text)!important}
+@media(max-width:420px){.app-shell{padding:8px!important}#scoreboard-card{padding:12px!important}#scoring-controls-panel{padding:8px!important}#scoring-controls-panel .grid{gap:6px!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
