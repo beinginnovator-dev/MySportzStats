@@ -19900,7 +19900,10 @@ body[data-theme="dark"] #quickinfo-content .text-emerald-400 {
   background: rgba(15,23,42,.55);
   display: flex; align-items: center; justify-content: center;
   padding: 16px;
+  /* Keep the announcement card interactive without intercepting app navigation. */
+  pointer-events: none !important;
 }
+#v94-whatsnew { pointer-events: auto !important; }
 #v94-whatsnew-ov.hidden { display: none !important; }
 #v94-whatsnew {
   width: 100%; max-width: 380px;
