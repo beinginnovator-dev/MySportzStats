@@ -424,8 +424,11 @@ export default {
           for (const assetPath of tryPaths) {
             const res = await env.ASSETS.fetch("https://assets.local" + assetPath);
             if (res && res.status < 400) {
-              const buf = await res.arrayBuffer();
-              return new Response(buf, {
+              let html = await res.text();
+              if (isScorer) {
+                html = html.replace("</body>", '<link rel="stylesheet" href="/simple-skin.css?v=1"></body>');
+              }
+              return new Response(html, {
                 status: 200,
                 headers: {
                   "Content-Type": "text/html; charset=utf-8",
