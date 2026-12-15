@@ -2656,11 +2656,11 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="text-xs theme-muted font-semibold block mb-1">Team A</label>
-                        <select id="cup-team-a" style="font-size:13px" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" style="min-width:0;overflow:hidden;text-overflow:ellipsis" onchange="var n=document.getElementById('cup-cfg-teamA-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{localStorage.setItem('cup_match_teamA',this.value);}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
+                        <select id="cup-team-a" style="font-size:13px" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" style="min-width:0;overflow:hidden;text-overflow:ellipsis" onchange="var n=document.getElementById('cup-cfg-teamA-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
                     </div>
                     <div>
                         <label class="text-xs theme-muted font-semibold block mb-1">Team B</label>
-                        <select id="cup-team-b" style="font-size:13px" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="var n=document.getElementById('cup-cfg-teamB-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{localStorage.setItem('cup_match_teamB',this.value);}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
+                        <select id="cup-team-b" style="font-size:13px" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="var n=document.getElementById('cup-cfg-teamB-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
                     </div>
                 </div>
                 <!-- Squads managed under Teams only — not on Create Match -->
@@ -5229,20 +5229,17 @@ function cupEditTeamImage(idx) {
         var names = cupTeamNames();
         var opts = names.map(function(t){ return '<option value="' + t.replace(/"/g,'&quot;') + '">' + t + '</option>'; }).join('');
         if (selA) {
-            var prevA = selA.value || (function(){ try{ return localStorage.getItem('cup_match_teamA')||''; }catch(e){ return ''; } })();
+            var prevA = selA.value || '';
             selA.innerHTML = opts || '<option value="">—</option>';
             if (prevA && names.indexOf(prevA) !== -1) selA.value = prevA;
         }
         if (selB) {
-            var prevB = selB.value || (function(){ try{ return localStorage.getItem('cup_match_teamB')||''; }catch(e){ return ''; } })();
+            var prevB = selB.value || '';
             selB.innerHTML = opts || '<option value="">—</option>';
             if (prevB && names.indexOf(prevB) !== -1) selB.value = prevB;
             // never force a different team
         }
-        try {
-          if (selA && selA.value) localStorage.setItem('cup_match_teamA', selA.value);
-          if (selB && selB.value) localStorage.setItem('cup_match_teamB', selB.value);
-        } catch(e){}
+        // Team selections are persisted only by explicit Save Match Details.
         // Only restore form once on first load, not on every rebuild
         if (!window.__cupFormRestored) {
           try { restoreCupMatchForm(); window.__cupFormRestored = true; } catch(eR){}
@@ -5259,12 +5256,12 @@ function cupEditTeamImage(idx) {
         // Wire select change to load rosters (overwrite inline if needed)
         if (selA) selA.onchange = function() {
             var n = document.getElementById('cup-cfg-teamA-name'); if (n) n.value = this.value;
-            try { localStorage.setItem('cup_match_teamA', this.value); } catch(e){}
+            try {  } catch(e){}
             cupLoadSelectedRosters(); syncCupToScoreboardSettings(); try{updateMatchDescHeader();}catch(e){}
         };
         if (selB) selB.onchange = function() {
             var n = document.getElementById('cup-cfg-teamB-name'); if (n) n.value = this.value;
-            try { localStorage.setItem('cup_match_teamB', this.value); } catch(e){}
+            try {  } catch(e){}
             cupLoadSelectedRosters(); syncCupToScoreboardSettings(); try{updateMatchDescHeader();}catch(e){}
         };
         try { cupLoadSelectedRosters(); } catch(e){}
@@ -6097,7 +6094,7 @@ function cupEditTeamImage(idx) {
 
         // Restore last user page instead of forcing Score
         try {
-            var lastTab = localStorage.getItem('cricket_last_tab') || '';
+            var lastTab = (localStorage.getItem('cricket_last_tab') || '').replace(/^page-/, '');
             if (lastTab && typeof switchTab === 'function') {
                 switchTab(lastTab);
             } else if (tossWinnerTeam && !matchEnded) {
@@ -16682,7 +16679,7 @@ function printHistoryMatch(){
         else {
             // Returning to app: restore last page the user was on
             try {
-                var lastTab = localStorage.getItem('cricket_last_tab') || '';
+                var lastTab = (localStorage.getItem('cricket_last_tab') || '').replace(/^page-/, '');
                 if (lastTab && typeof switchTab === 'function') {
                     switchTab(lastTab);
                     try { updateView(); } catch(e){}
@@ -16773,7 +16770,7 @@ function printHistoryMatch(){
     // override navigation and force the app back to Score.
     function restorePreferredTab() {
         try {
-            var lastTab = localStorage.getItem('cricket_last_tab') || '';
+            var lastTab = (localStorage.getItem('cricket_last_tab') || '').replace(/^page-/, '');
             if (lastTab && document.getElementById('page-' + lastTab)) {
                 switchTab(lastTab);
             } else if (restored && (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0)) {
