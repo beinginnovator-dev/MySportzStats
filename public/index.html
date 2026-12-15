@@ -4686,27 +4686,8 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
         if (armEl) armEl.value = 'right';
         cupRenderNewPlayersList();
         try { nameEl.focus(); } catch (e) {}
-        // Immediate save so name appears in one go
-        try {
-            // Update the team currently being edited in cupTeams
-            var editing = (document.getElementById('cup-edit-team') || {}).value || (document.getElementById('cup-team-name') || {}).value || '';
-            if (editing && typeof findCupTeam === 'function') {
-                var t = findCupTeam(editing);
-                if (t) {
-                    t.players = JSON.parse(JSON.stringify(__cupNewPlayers || []));
-                    if (typeof saveCupTeams === 'function') saveCupTeams();
-                }
-            }
-            if (typeof saveCupTeams === 'function') saveCupTeams();
-            var aSel = (document.getElementById('cup-team-a') || {}).value;
-            var bSel = (document.getElementById('cup-team-b') || {}).value;
-            if (aSel || bSel) {
-                if (typeof syncCupPlayersToScoreboard === 'function') syncCupPlayersToScoreboard(aSel, bSel);
-            }
-            // Force scoreboard refresh
-            try { if (typeof initSelectors === 'function') initSelectors(); } catch(eI){}
-            try { if (typeof updateView === 'function') updateView(); } catch(eU){}
-        } catch(eSync){}
+        // New-team entry remains temporary until cupAddTeam commits it.
+        // Never copy it into whichever team happens to be selected.
     }
     function cupRemoveNewPlayerRow(i) {
         __cupNewPlayers.splice(i, 1);
@@ -5068,6 +5049,8 @@ function cupEditTeamImage(idx) {
     function cupEditTeamPlayers(idx) {
         var t = cupTeams[idx];
         if (!t) return;
+        if (!t.id) t.id = 'team_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+        var editingTeamId = t.id;
         var list = (t.players || []).map(function(p) {
             if (typeof normalizeCupPlayer === 'function') return normalizeCupPlayer(p);
             if (typeof p === 'string') return { name: p, role: 'allrounder', arm: 'right' };
@@ -5118,7 +5101,9 @@ function cupEditTeamImage(idx) {
                         arm: ((row.querySelector('.cp-arm') || {}).value || 'right')
                     });
                 });
-                t.players = JSON.parse(JSON.stringify(out || []));
+                var liveTeam = cupTeams.find(function(team){ return team && team.id === editingTeamId; });
+                if (!liveTeam) return;
+                liveTeam.players = JSON.parse(JSON.stringify(out || []));
                 saveCupTeams();
                 renderCupUI();
                 try { cupLoadSelectedRosters(); } catch (e) {}
@@ -16770,15 +16755,9 @@ function printHistoryMatch(){
     } catch(eAutoLive){}
     const restored = loadMatchState();
     window.__matchHydrated = true;
-    try{ loadSuperOvers(); }catch(e){}
+    try { loadSuperOvers(); } catch(e){}
     if (restored) {
         restoreUIFromState();
-        try {
-            if (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0) {
-                switchTab('scoring');
-                pinScoringPad(false);
-            }
-        } catch(eR){}
         try { saveMatchState(true); } catch(e){}
     } else {
         generateDefaultPlayers(); buildPlayerEditorFields(); initSelectors(); applyConfigurations();
@@ -16787,37 +16766,27 @@ function printHistoryMatch(){
         try { initPlayerStatsTouch(); } catch(e){}
     }
     syncStandingsDOM();
-    try{ renderHistory(); }catch(e){}
-    try{ renderCupUI(); }catch(e){}
-    // Land on Cup only if no live match; otherwise stay on Score
-    try {
-        var live = restored && (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0);
-        if (!live) {
-            switchTab('tournament');
-        } else {
-            switchTab('scoring');
-            pinScoringPad(false);
-            try { renderCupUI(); } catch(e2){}
-        }
-    } catch(e){}
-    // Re-assert Score tab after any late Cup paint
-    setTimeout(function(){
+    try { renderHistory(); } catch(e){}
+    try { renderCupUI(); } catch(e){}
+
+    // Restore the last page selected by the user. A live match must not
+    // override navigation and force the app back to Score.
+    function restorePreferredTab() {
         try {
-            if (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0) {
+            var lastTab = localStorage.getItem('cricket_last_tab') || '';
+            if (lastTab && document.getElementById('page-' + lastTab)) {
+                switchTab(lastTab);
+            } else if (restored && (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0)) {
                 switchTab('scoring');
                 pinScoringPad(false);
-                if (typeof updateView === 'function') updateView();
+            } else {
+                switchTab('tournament');
             }
-        } catch(e3){}
-    }, 200);
-    setTimeout(function(){
-        try {
-            if (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0) {
-                switchTab('scoring');
-                pinScoringPad(false);
-            }
-        } catch(e4){}
-    }, 600);
+        } catch(e) { try { switchTab('tournament'); } catch(e2){} }
+    }
+    restorePreferredTab();
+    setTimeout(restorePreferredTab, 200);
+    setTimeout(restorePreferredTab, 600);
     // Ensure cup list paints after layout
     setTimeout(function(){ try { renderCupUI(); } catch(e){} }, 50);
     setTimeout(function(){ try { renderCupUI(); } catch(e){} }, 300);
@@ -20410,6 +20379,37 @@ body[data-theme="amazing"] .app-modal-card {
 }
 body[data-theme="amazing"] .app-modal-card * { color:inherit; }
 
+/* Responsive stats tables: prevent player names from colliding with figures. */
+#page-stats table, #page-rankings table, #page-players table, #page-reports table {
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+#page-stats, #page-rankings, #page-players, #page-reports {
+  max-width: 100%;
+  overflow-x: auto;
+}
+#page-stats th:first-child, #page-stats td:first-child,
+#page-rankings th:first-child, #page-rankings td:first-child,
+#page-players th:first-child, #page-players td:first-child,
+#page-reports th:first-child, #page-reports td:first-child {
+  min-width: 118px;
+  max-width: 190px;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-align: left;
+}
+#page-stats th:not(:first-child), #page-stats td:not(:first-child),
+#page-rankings th:not(:first-child), #page-rankings td:not(:first-child),
+#page-players th:not(:first-child), #page-players td:not(:first-child),
+#page-reports th:not(:first-child), #page-reports td:not(:first-child) {
+  min-width: 48px;
+  white-space: nowrap;
+  text-align: center;
+}
 /* Fix player name overlap with stats */
 .stats-table th, .stats-table td {
   padding: 8px 6px !important;
