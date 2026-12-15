@@ -4580,46 +4580,155 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
         } catch(e) {}
     }
 
+    // ===== Local-first CUP database: IndexedDB is canonical; localStorage is migration/fallback only =====
+    var CUP_DB_NAME = 'MySportzStatsLocal';
+    var CUP_DB_VERSION = 2;
+    var cupDb = null;
+    var cupDbReady = false;
+    var cupDbWriteQueue = Promise.resolve();
+    var cupDbPendingSave = false;
+
+    function cupMakeId(prefix) {
+        try { if (window.crypto && typeof crypto.randomUUID === 'function') return prefix + '_' + crypto.randomUUID(); } catch(e) {}
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+    }
+    function cupOpenDatabase() {
+        return new Promise(function(resolve, reject) {
+            if (!window.indexedDB) { reject(new Error('IndexedDB is not available in this browser')); return; }
+            var req = indexedDB.open(CUP_DB_NAME, CUP_DB_VERSION);
+            req.onupgradeneeded = function(ev) {
+                var db = ev.target.result;
+                var tx = ev.target.transaction;
+                if (!db.objectStoreNames.contains('cupTeams')) db.createObjectStore('cupTeams', { keyPath: 'id' });
+                // Migrate the previous backup store (one array under key "cupTeams") if it exists.
+                if (db.objectStoreNames.contains('teams')) {
+                    try {
+                        var oldReq = tx.objectStore('teams').get('cupTeams');
+                        oldReq.onsuccess = function() {
+                            var oldRows = Array.isArray(oldReq.result) ? oldReq.result : [];
+                            oldRows.forEach(function(team) {
+                                if (team && team.id) {
+                                    try { tx.objectStore('cupTeams').put(team); } catch(e) {}
+                                }
+                            });
+                        };
+                    } catch(e) {}
+                }
+            };
+            req.onsuccess = function() {
+                cupDb = req.result;
+                cupDb.onversionchange = function() { try { cupDb.close(); } catch(e){} cupDb = null; };
+                resolve(cupDb);
+            };
+            req.onerror = function() { reject(req.error || new Error('Could not open local database')); };
+            req.onblocked = function() { reject(new Error('Local database upgrade is blocked by another open tab')); };
+        });
+    }
+    function cupDbGetAll() {
+        return new Promise(function(resolve, reject) {
+            try {
+                var tx = cupDb.transaction(['cupTeams'], 'readonly');
+                var req = tx.objectStore('cupTeams').getAll();
+                req.onsuccess = function() { resolve(req.result || []); };
+                req.onerror = function() { reject(req.error || new Error('Could not read saved teams')); };
+            } catch(e) { reject(e); }
+        });
+    }
+    function cupDbReplaceAll(rows) {
+        return new Promise(function(resolve, reject) {
+            try {
+                var tx = cupDb.transaction(['cupTeams'], 'readwrite');
+                var store = tx.objectStore('cupTeams');
+                store.clear();
+                (rows || []).forEach(function(team) { store.put(team); });
+                tx.oncomplete = function() { resolve(true); };
+                tx.onerror = function() { reject(tx.error || new Error('Team save failed')); };
+                tx.onabort = function() { reject(tx.error || new Error('Team save was rolled back')); };
+            } catch(e) { reject(e); }
+        });
+    }
+    function cupPrepareTeams(rows) {
+        var usedTeamIds = Object.create(null);
+        return (rows || []).map(function(t) {
+            t = t || {};
+            var id = String(t.id || cupMakeId('team'));
+            if (usedTeamIds[id]) id = cupMakeId('team');
+            usedTeamIds[id] = true;
+            var usedPlayerIds = Object.create(null);
+            var squad = (Array.isArray(t.players) ? t.players : []).map(function(rawPlayer) {
+                var p = normalizeCupPlayer(rawPlayer);
+                var playerId = String((rawPlayer && typeof rawPlayer === 'object' && (rawPlayer.id || rawPlayer.playerId)) || cupMakeId('player'));
+                if (usedPlayerIds[playerId]) playerId = cupMakeId('player');
+                usedPlayerIds[playerId] = true;
+                p.id = playerId;
+                p.teamId = id;
+                return p;
+            }).filter(function(p) {
+                return p.name && !/^Player\\s*\\d+/i.test(p.name);
+            }).slice(0, 20);
+            return {
+                id: id,
+                name: String(t.name || 'Team').trim(),
+                players: squad,
+                logo: t.logo || null,
+                image: t.image || null
+            };
+        });
+    }
     function saveCupTeams() {
         try {
-            // Always deep-clone before persist so no shared refs survive
-            var usedIds = {};
-            var safe = (cupTeams || []).map(function(t) {
-                var id = t.id || ('team_' + Date.now() + '_' + Math.random().toString(36).slice(2,8));
-                if (usedIds[id]) id = 'team_' + Date.now() + '_' + Math.random().toString(36).slice(2,10);
-                usedIds[id] = true;
-                var squad = (Array.isArray(t.players) ? t.players : []).map(function(p){ return normalizeCupPlayer(p); })
-                    .filter(function(p){ return p.name && !/^Player\s*\d+/i.test(p.name); }).slice(0,20);
-                return {
-                    id: id,
-                    name: String(t.name || 'Team').trim(),
-                    players: JSON.parse(JSON.stringify(squad)),
-                    logo: t.logo || null,
-                    image: t.image || null
-                };
-            });
+            // Snapshot first; no team/player object references are shared between records.
+            var safe = cupPrepareTeams(JSON.parse(JSON.stringify(cupTeams || [])));
             cupTeams = safe;
             var json = JSON.stringify(safe);
-            localStorage.setItem(CUP_TEAMS_KEY, json);
-            localStorage.setItem('cricket_cup_teams_v1', json);
-            localStorage.setItem('cricket_cup_teams_bak', json);
-            try { sessionStorage.setItem(CUP_TEAMS_KEY, json); } catch(eS){}
-            // IndexedDB backup for reliability
-            try {
-                if (window.indexedDB) {
-                    var req = indexedDB.open('MySportzStatsDB', 1);
-                    req.onupgradeneeded = function(e){ e.target.result.createObjectStore('teams'); };
-                    req.onsuccess = function(e){
-                        var db = e.target.result;
-                        var tx = db.transaction('teams', 'readwrite');
-                        tx.objectStore('teams').put(safe, 'cupTeams');
-                    };
-                }
-            } catch(eIdb){}
-        } catch(e){
-            console.log('saveCupTeams failed', e);
+            // Compatibility snapshot for older app versions and emergency recovery.
+            try { localStorage.setItem(CUP_TEAMS_KEY, json); } catch(e1) {}
+            try { localStorage.setItem('cricket_cup_teams_v1', json); } catch(e2) {}
+            try { localStorage.setItem('cricket_cup_teams_bak', json); } catch(e3) {}
+            cupDbPendingSave = true;
+            if (!cupDbReady || !cupDb) return;
+            cupDbWriteQueue = cupDbWriteQueue.then(function() {
+                return cupDbReplaceAll(safe);
+            }).then(function() {
+                cupDbPendingSave = false;
+                return true;
+            }).catch(function(err) {
+                console.error('IndexedDB team save failed; local fallback retained', err);
+                try { showModal({ title: 'Local database save warning', message: 'Your changes are in the browser backup, but IndexedDB could not confirm the save. Keep this page open and export a backup before clearing browser data.', icon: '⚠️' }); } catch(e) {}
+                return false;
+            });
+        } catch(e) {
+            console.error('saveCupTeams failed', e);
+            try { showModal({ title: 'Save failed', message: 'Teams could not be saved: ' + (e.message || e), icon: '⚠️' }); } catch(e2) {}
         }
     }
+    function initCupLocalDatabase() {
+        cupOpenDatabase().then(function() {
+            return cupDbGetAll();
+        }).then(function(savedRows) {
+            if (savedRows && savedRows.length) {
+                // IndexedDB is authoritative after the first successful migration.
+                cupTeams = cupPrepareTeams(savedRows);
+                renderCupUI();
+                try { cupLoadSelectedRosters(); } catch(e) {}
+            } else {
+                // First run: migrate existing localStorage teams into IndexedDB.
+                cupTeams = cupPrepareTeams(cupTeams);
+                return cupDbReplaceAll(cupTeams);
+            }
+        }).then(function() {
+            cupDbReady = true;
+            if (cupDbPendingSave) {
+                var snapshot = cupPrepareTeams(cupTeams);
+                cupDbWriteQueue = cupDbWriteQueue.then(function() { return cupDbReplaceAll(snapshot); });
+            }
+        }).catch(function(err) {
+            cupDbReady = false;
+            console.warn('IndexedDB unavailable; using localStorage fallback', err);
+        });
+    }
+    try { setTimeout(initCupLocalDatabase, 0); } catch(e) {}
+
     function cupTeamNames() { return cupTeams.map(function(t){ return t.name; }); }
     function findCupTeam(name) {
         var n = String(name || '').trim().toLowerCase();
