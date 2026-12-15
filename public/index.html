@@ -3664,7 +3664,7 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
             <div class="theme-panel border theme-border rounded-xl p-3 shadow-sm">
                 <h3 class="text-sm font-bold theme-text uppercase tracking-wider mb-2">🏏 Fall of Wickets</h3>
                 <div class="overflow-x-auto">
-                    <table class="stats-table w-full text-left border-collapse text-sm">
+                    <table class="fow-table w-full text-left border-collapse text-sm">
                         <thead>
                             <tr class="theme-muted uppercase text-xs border-b theme-border">
                                 <th class="p-2">#</th>
@@ -20636,5 +20636,79 @@ body[data-theme="amazing"] .app-modal-card * { color:inherit; }
 
 
 </script>
+
+<style id="mysportz-history-table-mobile-fix">
+/* History scorecards: reserve a readable name column; never split names vertically. */
+#page-stats .history-scorecard-table-wrap,
+#page-history .history-scorecard-table-wrap {
+  width:100%; max-width:100%; overflow-x:auto; overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+#page-stats table.history-scorecard-table,
+#page-history table.history-scorecard-table {
+  width:max-content !important; min-width:680px !important;
+  table-layout:auto !important; border-collapse:collapse;
+}
+#page-stats table.history-scorecard-table tr > :first-child,
+#page-history table.history-scorecard-table tr > :first-child {
+  min-width:150px !important; width:150px !important;
+  white-space:nowrap !important; word-break:normal !important;
+  overflow-wrap:normal !important;
+}
+#page-stats table.history-scorecard-table tr > :nth-child(2),
+#page-stats table.history-scorecard-table tr > :nth-child(3),
+#page-stats table.history-scorecard-table tr > :nth-child(4),
+#page-stats table.history-scorecard-table tr > :nth-child(5),
+#page-stats table.history-scorecard-table tr > :nth-child(6),
+#page-history table.history-scorecard-table tr > :nth-child(2),
+#page-history table.history-scorecard-table tr > :nth-child(3),
+#page-history table.history-scorecard-table tr > :nth-child(4),
+#page-history table.history-scorecard-table tr > :nth-child(5),
+#page-history table.history-scorecard-table tr > :nth-child(6) {
+  min-width:58px; white-space:nowrap !important;
+}
+#page-stats table.history-scorecard-table tr > :last-child,
+#page-history table.history-scorecard-table tr > :last-child {
+  min-width:115px; white-space:normal !important;
+}
+/* Live stats tables: natural column sizing instead of fixed-layout empty gaps. */
+#page-stats .overflow-x-auto { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+#page-stats table.stats-table {
+  width:max-content !important; min-width:680px !important;
+  table-layout:auto !important;
+}
+#page-stats table.stats-table th:first-child,
+#page-stats table.stats-table td:first-child {
+  min-width:145px !important; width:145px !important;
+  white-space:nowrap !important; word-break:normal !important;
+  overflow-wrap:normal !important;
+}
+#page-stats table.stats-table th:not(:first-child):not(:last-child),
+#page-stats table.stats-table td:not(:first-child):not(:last-child) {
+  min-width:58px; white-space:nowrap !important;
+}
+#page-stats table.stats-table th:last-child,
+#page-stats table.stats-table td:last-child {
+  min-width:118px; white-space:normal !important;
+}
+/* Fall of wickets has seven descriptive columns: keep them apart and scroll as one table. */
+#page-stats .fow-table {
+  width:100% !important; min-width:760px !important;
+  table-layout:auto !important;
+}
+#page-stats .fow-table th,
+#page-stats .fow-table td {
+  padding:9px 10px !important; vertical-align:middle !important;
+  white-space:nowrap !important;
+}
+#page-stats .fow-table th:nth-child(1), #page-stats .fow-table td:nth-child(1) { min-width:42px; }
+#page-stats .fow-table th:nth-child(2), #page-stats .fow-table td:nth-child(2) { min-width:54px; }
+#page-stats .fow-table th:nth-child(3), #page-stats .fow-table td:nth-child(3) { min-width:130px; }
+#page-stats .fow-table th:nth-child(4), #page-stats .fow-table td:nth-child(4) { min-width:150px; white-space:normal !important; }
+#page-stats .fow-table th:nth-child(5), #page-stats .fow-table td:nth-child(5) { min-width:120px; }
+#page-stats .fow-table th:nth-child(6), #page-stats .fow-table td:nth-child(6) { min-width:75px; }
+#page-stats .fow-table th:nth-child(7), #page-stats .fow-table td:nth-child(7) { min-width:100px; }
+</style>
+
 </body>
 </html>
