@@ -2641,11 +2641,11 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 <h3 class="text-sm font-black theme-text uppercase tracking-wider">Create Match</h3>
                 <div>
                     <label class="text-xs theme-muted font-semibold block mb-1">Match Name</label>
-                    <input type="text" id="cup-match-name" placeholder="e.g. IPL, FPL, Local Cup" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="try{updateMatchDescHeader(); saveCupMatchForm();}catch(e){}" />
+                    <input type="text" id="cup-match-name" placeholder="e.g. IPL, FPL, Local Cup" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="try{updateMatchDescHeader();}catch(e){}" />
                 </div>
                 <div>
                     <label class="text-xs theme-muted font-semibold block mb-1">Match Type</label>
-                    <select id="cup-match-type" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="try{updateMatchDescHeader(); saveCupMatchForm();}catch(e){}">
+                    <select id="cup-match-type" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="try{updateMatchDescHeader();}catch(e){}">
                         <option value="normal">Group Match</option>
                         <option value="knockout">Knockout</option>
                         <option value="quarter">Quarterfinal</option>
@@ -2656,11 +2656,11 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="text-xs theme-muted font-semibold block mb-1">Team A</label>
-                        <select id="cup-team-a" style="font-size:13px" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" style="min-width:0;overflow:hidden;text-overflow:ellipsis" onchange="var n=document.getElementById('cup-cfg-teamA-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{localStorage.setItem('cup_match_teamA',this.value);}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
+                        <select id="cup-team-a" style="font-size:13px" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" style="min-width:0;overflow:hidden;text-overflow:ellipsis" onchange="var n=document.getElementById('cup-cfg-teamA-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
                     </div>
                     <div>
                         <label class="text-xs theme-muted font-semibold block mb-1">Team B</label>
-                        <select id="cup-team-b" style="font-size:13px" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="var n=document.getElementById('cup-cfg-teamB-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{localStorage.setItem('cup_match_teamB',this.value);}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
+                        <select id="cup-team-b" style="font-size:13px" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm font-bold" onchange="var n=document.getElementById('cup-cfg-teamB-name'); if(n){n.value=this.value; syncCupToScoreboardSettings();} try{}catch(e){} try{updateMatchDescHeader(); cupLoadSelectedRosters();}catch(e){}"></select>
                     </div>
                 </div>
                 <!-- Squads managed under Teams only — not on Create Match -->
@@ -2682,8 +2682,8 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
                     <input type="text" id="cup-venue" placeholder="e.g. Lords, Wankhede, Local ground" class="w-full border theme-border theme-card theme-text p-2 rounded text-sm">
                 </div>
                 <button onclick="try{(window.cupStartMatch||cupStartMatch)()}catch(e){console.log(e)}" id="cup-start-match-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-xl text-sm uppercase tracking-wider shadow">▶ Start Match</button>
-<button type="button" onclick="try{if(typeof saveCupMatchForm==='function')saveCupMatchForm(); alert('Match details saved');}catch(e){}" class="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-xs uppercase tracking-wider">Save Match Details</button>
-<button type="button" onclick="try{localStorage.removeItem('cup_match_form_v1');localStorage.removeItem('cup_match_teamA');localStorage.removeItem('cup_match_teamB');var ids=['cup-match-name','cup-super-overs','cup-umpires','cup-commentators','cup-venue'];ids.forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});}catch(e){}" class="w-full mt-2 bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 rounded-xl text-xs uppercase tracking-wider">Clear Form</button>
+<button type="button" onclick="try{var ok=saveCupMatchForm(); if(ok) showModal({title:'Saved',message:'Create Match details saved on this device.',icon:'✅'}); else showModal({title:'Save failed',message:'Could not save match details. Please try again.',icon:'⚠️'});}catch(e){}" class="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-xs uppercase tracking-wider">Save Match Details</button>
+<button type="button" onclick="clearCupMatchForm()" class="w-full mt-2 bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 rounded-xl text-xs uppercase tracking-wider">Clear Form</button>
                 </div><!-- /cup-sub-create -->
 
                 <!-- Tournament schedule -->
@@ -4583,11 +4583,17 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
     function saveCupTeams() {
         try {
             // Always deep-clone before persist so no shared refs survive
+            var usedIds = {};
             var safe = (cupTeams || []).map(function(t) {
+                var id = t.id || ('team_' + Date.now() + '_' + Math.random().toString(36).slice(2,8));
+                if (usedIds[id]) id = 'team_' + Date.now() + '_' + Math.random().toString(36).slice(2,10);
+                usedIds[id] = true;
+                var squad = (Array.isArray(t.players) ? t.players : []).map(function(p){ return normalizeCupPlayer(p); })
+                    .filter(function(p){ return p.name && !/^Player\s*\d+/i.test(p.name); }).slice(0,20);
                 return {
-                    id: t.id || ('team_' + Date.now() + '_' + Math.random().toString(36).slice(2,8)),
-                    name: t.name || 'Team',
-                    players: JSON.parse(JSON.stringify(t.players || [])),
+                    id: id,
+                    name: String(t.name || 'Team').trim(),
+                    players: JSON.parse(JSON.stringify(squad)),
                     logo: t.logo || null,
                     image: t.image || null
                 };
@@ -4680,27 +4686,8 @@ body:has(#history-detail-modal:not(.hidden)) .espn-tabbar{
         if (armEl) armEl.value = 'right';
         cupRenderNewPlayersList();
         try { nameEl.focus(); } catch (e) {}
-        // Immediate save so name appears in one go
-        try {
-            // Update the team currently being edited in cupTeams
-            var editing = (document.getElementById('cup-edit-team') || {}).value || (document.getElementById('cup-team-name') || {}).value || '';
-            if (editing && typeof findCupTeam === 'function') {
-                var t = findCupTeam(editing);
-                if (t) {
-                    t.players = JSON.parse(JSON.stringify(__cupNewPlayers || []));
-                    if (typeof saveCupTeams === 'function') saveCupTeams();
-                }
-            }
-            if (typeof saveCupTeams === 'function') saveCupTeams();
-            var aSel = (document.getElementById('cup-team-a') || {}).value;
-            var bSel = (document.getElementById('cup-team-b') || {}).value;
-            if (aSel || bSel) {
-                if (typeof syncCupPlayersToScoreboard === 'function') syncCupPlayersToScoreboard(aSel, bSel);
-            }
-            // Force scoreboard refresh
-            try { if (typeof initSelectors === 'function') initSelectors(); } catch(eI){}
-            try { if (typeof updateView === 'function') updateView(); } catch(eU){}
-        } catch(eSync){}
+        // New-team entry remains temporary until cupAddTeam commits it.
+        // Never copy it into whichever team happens to be selected.
     }
     function cupRemoveNewPlayerRow(i) {
         __cupNewPlayers.splice(i, 1);
@@ -5062,6 +5049,8 @@ function cupEditTeamImage(idx) {
     function cupEditTeamPlayers(idx) {
         var t = cupTeams[idx];
         if (!t) return;
+        if (!t.id) t.id = 'team_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+        var editingTeamId = t.id;
         var list = (t.players || []).map(function(p) {
             if (typeof normalizeCupPlayer === 'function') return normalizeCupPlayer(p);
             if (typeof p === 'string') return { name: p, role: 'allrounder', arm: 'right' };
@@ -5112,7 +5101,9 @@ function cupEditTeamImage(idx) {
                         arm: ((row.querySelector('.cp-arm') || {}).value || 'right')
                     });
                 });
-                t.players = JSON.parse(JSON.stringify(out || []));
+                var liveTeam = cupTeams.find(function(team){ return team && team.id === editingTeamId; });
+                if (!liveTeam) return;
+                liveTeam.players = JSON.parse(JSON.stringify(out || []));
                 saveCupTeams();
                 renderCupUI();
                 try { cupLoadSelectedRosters(); } catch (e) {}
@@ -5134,65 +5125,76 @@ function cupEditTeamImage(idx) {
     }
 
 
-    // Sticky Create Match form — never overwrite user entries
+    // Create Match form — manual save only; never silently overwrite entries.
+    var CUP_MATCH_FORM_KEY = 'cup_match_form_v2';
+    function readCupMatchFormFields() {
+        var ids = {
+            matchName:'cup-match-name', matchType:'cup-match-type',
+            maxOvers:'cup-max-overs', superOvers:'cup-super-overs',
+            teamA:'cup-team-a', teamB:'cup-team-b',
+            umpires:'cup-umpires', commentators:'cup-commentators', venue:'cup-venue'
+        };
+        var fields = {};
+        Object.keys(ids).forEach(function(key) {
+            var el = document.getElementById(ids[key]);
+            fields[key] = el ? String(el.value == null ? '' : el.value) : '';
+        });
+        return fields;
+    }
     function saveCupMatchForm() {
         try {
-            var fields = {
-                matchName: (document.getElementById('cup-match-name')||{}).value || '',
-                matchType: (document.getElementById('cup-match-type')||{}).value || '',
-                maxOvers: (document.getElementById('cup-max-overs')||{}).value || '',
-                superOvers: (document.getElementById('cup-super-overs')||{}).value || '',
-                teamA: (document.getElementById('cup-team-a')||{}).value || '',
-                teamB: (document.getElementById('cup-team-b')||{}).value || '',
-                umpires: (document.getElementById('cup-umpires')||{}).value || '',
-                commentators: (document.getElementById('cup-commentators')||{}).value || '',
-                venue: (document.getElementById('cup-venue')||{}).value || ''
-            };
+            var fields = readCupMatchFormFields();
+            fields.savedAt = new Date().toISOString();
+            localStorage.setItem(CUP_MATCH_FORM_KEY, JSON.stringify(fields));
             localStorage.setItem('cup_match_form_v1', JSON.stringify(fields));
-        } catch(e){}
+            return true;
+        } catch(e) {
+            console.error('Could not save Create Match details', e);
+            return false;
+        }
     }
     function restoreCupMatchForm() {
         try {
-            var raw = localStorage.getItem('cup_match_form_v1');
+            var raw = localStorage.getItem(CUP_MATCH_FORM_KEY) || localStorage.getItem('cup_match_form_v1');
             if (!raw) return;
             var f = JSON.parse(raw);
-            // Detect corrupted save: team name leaked into non-team fields
-            var teamNames = [f.teamA, f.teamB].filter(Boolean).map(function(s){ return String(s).trim().toLowerCase(); });
-            function isTeamName(v){ v=String(v||'').trim().toLowerCase(); return v && teamNames.indexOf(v)>=0; }
-            var bad = isTeamName(f.matchName) || isTeamName(f.superOvers) || isTeamName(f.umpires) || isTeamName(f.commentators) || isTeamName(f.venue);
-            if (bad) {
-                // Clear corrupted form data so it doesn't keep filling
-                try { localStorage.removeItem('cup_match_form_v1'); } catch(e){}
-                return;
-            }
-            var set = function(id, val) {
-                var el = document.getElementById(id);
-                if (el && val != null && String(val) !== '') el.value = val;
+            if (!f || typeof f !== 'object') return;
+            var ids = {
+                matchName:'cup-match-name', matchType:'cup-match-type',
+                maxOvers:'cup-max-overs', superOvers:'cup-super-overs',
+                teamA:'cup-team-a', teamB:'cup-team-b',
+                umpires:'cup-umpires', commentators:'cup-commentators', venue:'cup-venue'
             };
-            // Only restore sensible values
-            if (f.matchName && !isTeamName(f.matchName)) set('cup-match-name', f.matchName);
-            if (f.matchType) set('cup-match-type', f.matchType);
-            if (f.maxOvers && /^\d+$/.test(String(f.maxOvers))) set('cup-max-overs', f.maxOvers);
-            if (f.superOvers && !isTeamName(f.superOvers) && /^[0-9.,\s]*$/.test(String(f.superOvers))) set('cup-super-overs', f.superOvers);
-            if (f.umpires && !isTeamName(f.umpires)) set('cup-umpires', f.umpires);
-            if (f.commentators && !isTeamName(f.commentators)) set('cup-commentators', f.commentators);
-            if (f.venue && !isTeamName(f.venue)) set('cup-venue', f.venue);
-            if (f.teamA) localStorage.setItem('cup_match_teamA', f.teamA);
-            if (f.teamB) localStorage.setItem('cup_match_teamB', f.teamB);
-        } catch(e){}
+            Object.keys(ids).forEach(function(key) {
+                var el = document.getElementById(ids[key]);
+                if (el && Object.prototype.hasOwnProperty.call(f, key) && f[key] != null) {
+                    var value = String(f[key]);
+                    if (key === 'maxOvers' && value && !/^\\d+$/.test(value)) return;
+                    el.value = value;
+                }
+            });
+            try {
+                if (f.teamA) localStorage.setItem('cup_match_teamA', String(f.teamA));
+                if (f.teamB) localStorage.setItem('cup_match_teamB', String(f.teamB));
+            } catch(e2) {}
+        } catch(e) { console.warn('Could not restore Create Match details', e); }
     }
-    // Auto-save on any change in Create Match
-    document.addEventListener('change', function(e) {
-        var id = e.target && e.target.id;
-        // Only save explicitly safe fields; avoid leaking team names into other inputs
-        if (id && (id === 'cup-match-name' || id === 'cup-match-type' || id === 'cup-max-overs' || id === 'cup-super-overs' || id === 'cup-umpires' || id === 'cup-commentators' || id === 'cup-venue')) {
-          saveCupMatchForm();
-        }
-    });
-    document.addEventListener('input', function(e) {
-        var id = e.target && e.target.id;
-        if (id && (id === 'cup-match-name' || id === 'cup-umpires' || id === 'cup-commentators' || id === 'cup-venue')) saveCupMatchForm();
-    });
+    function clearCupMatchForm() {
+        try {
+            ['cup-match-name','cup-match-type','cup-max-overs','cup-super-overs',
+             'cup-team-a','cup-team-b','cup-umpires','cup-commentators','cup-venue']
+            .forEach(function(id) {
+                var el = document.getElementById(id);
+                if (!el) return;
+                if (id === 'cup-match-type') el.value = 'normal';
+                else if (id === 'cup-max-overs') el.value = '8';
+                else el.value = '';
+            });
+            ['cup_match_form_v1', CUP_MATCH_FORM_KEY, 'cup_match_teamA', 'cup_match_teamB']
+                .forEach(function(key) { localStorage.removeItem(key); });
+            try { cupLoadSelectedRosters(); updateMatchDescHeader(); } catch(e2) {}
+        } catch(e) { console.error('Could not clear Create Match form', e); }
+    }
 
     function renderCupUI() {
         try { fillFixtureTeamSelects(); } catch(eF) {}
@@ -5227,20 +5229,17 @@ function cupEditTeamImage(idx) {
         var names = cupTeamNames();
         var opts = names.map(function(t){ return '<option value="' + t.replace(/"/g,'&quot;') + '">' + t + '</option>'; }).join('');
         if (selA) {
-            var prevA = selA.value || (function(){ try{ return localStorage.getItem('cup_match_teamA')||''; }catch(e){ return ''; } })();
+            var prevA = selA.value || '';
             selA.innerHTML = opts || '<option value="">—</option>';
             if (prevA && names.indexOf(prevA) !== -1) selA.value = prevA;
         }
         if (selB) {
-            var prevB = selB.value || (function(){ try{ return localStorage.getItem('cup_match_teamB')||''; }catch(e){ return ''; } })();
+            var prevB = selB.value || '';
             selB.innerHTML = opts || '<option value="">—</option>';
             if (prevB && names.indexOf(prevB) !== -1) selB.value = prevB;
             // never force a different team
         }
-        try {
-          if (selA && selA.value) localStorage.setItem('cup_match_teamA', selA.value);
-          if (selB && selB.value) localStorage.setItem('cup_match_teamB', selB.value);
-        } catch(e){}
+        // Team selections are persisted only by explicit Save Match Details.
         // Only restore form once on first load, not on every rebuild
         if (!window.__cupFormRestored) {
           try { restoreCupMatchForm(); window.__cupFormRestored = true; } catch(eR){}
@@ -5257,12 +5256,12 @@ function cupEditTeamImage(idx) {
         // Wire select change to load rosters (overwrite inline if needed)
         if (selA) selA.onchange = function() {
             var n = document.getElementById('cup-cfg-teamA-name'); if (n) n.value = this.value;
-            try { localStorage.setItem('cup_match_teamA', this.value); saveCupMatchForm(); } catch(e){}
+            try {  } catch(e){}
             cupLoadSelectedRosters(); syncCupToScoreboardSettings(); try{updateMatchDescHeader();}catch(e){}
         };
         if (selB) selB.onchange = function() {
             var n = document.getElementById('cup-cfg-teamB-name'); if (n) n.value = this.value;
-            try { localStorage.setItem('cup_match_teamB', this.value); saveCupMatchForm(); } catch(e){}
+            try {  } catch(e){}
             cupLoadSelectedRosters(); syncCupToScoreboardSettings(); try{updateMatchDescHeader();}catch(e){}
         };
         try { cupLoadSelectedRosters(); } catch(e){}
@@ -6095,7 +6094,7 @@ function cupEditTeamImage(idx) {
 
         // Restore last user page instead of forcing Score
         try {
-            var lastTab = localStorage.getItem('cricket_last_tab') || '';
+            var lastTab = (localStorage.getItem('cricket_last_tab') || '').replace(/^page-/, '');
             if (lastTab && typeof switchTab === 'function') {
                 switchTab(lastTab);
             } else if (tossWinnerTeam && !matchEnded) {
@@ -16680,7 +16679,7 @@ function printHistoryMatch(){
         else {
             // Returning to app: restore last page the user was on
             try {
-                var lastTab = localStorage.getItem('cricket_last_tab') || '';
+                var lastTab = (localStorage.getItem('cricket_last_tab') || '').replace(/^page-/, '');
                 if (lastTab && typeof switchTab === 'function') {
                     switchTab(lastTab);
                     try { updateView(); } catch(e){}
@@ -16753,15 +16752,9 @@ function printHistoryMatch(){
     } catch(eAutoLive){}
     const restored = loadMatchState();
     window.__matchHydrated = true;
-    try{ loadSuperOvers(); }catch(e){}
+    try { loadSuperOvers(); } catch(e){}
     if (restored) {
         restoreUIFromState();
-        try {
-            if (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0) {
-                switchTab('scoring');
-                pinScoringPad(false);
-            }
-        } catch(eR){}
         try { saveMatchState(true); } catch(e){}
     } else {
         generateDefaultPlayers(); buildPlayerEditorFields(); initSelectors(); applyConfigurations();
@@ -16770,37 +16763,27 @@ function printHistoryMatch(){
         try { initPlayerStatsTouch(); } catch(e){}
     }
     syncStandingsDOM();
-    try{ renderHistory(); }catch(e){}
-    try{ renderCupUI(); }catch(e){}
-    // Land on Cup only if no live match; otherwise stay on Score
-    try {
-        var live = restored && (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0);
-        if (!live) {
-            switchTab('tournament');
-        } else {
-            switchTab('scoring');
-            pinScoringPad(false);
-            try { renderCupUI(); } catch(e2){}
-        }
-    } catch(e){}
-    // Re-assert Score tab after any late Cup paint
-    setTimeout(function(){
+    try { renderHistory(); } catch(e){}
+    try { renderCupUI(); } catch(e){}
+
+    // Restore the last page selected by the user. A live match must not
+    // override navigation and force the app back to Score.
+    function restorePreferredTab() {
         try {
-            if (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0) {
+            var lastTab = (localStorage.getItem('cricket_last_tab') || '').replace(/^page-/, '');
+            if (lastTab && document.getElementById('page-' + lastTab)) {
+                switchTab(lastTab);
+            } else if (restored && (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0)) {
                 switchTab('scoring');
                 pinScoringPad(false);
-                if (typeof updateView === 'function') updateView();
+            } else {
+                switchTab('tournament');
             }
-        } catch(e3){}
-    }, 200);
-    setTimeout(function(){
-        try {
-            if (tossWinnerTeam || (totalBalls|0) > 0 || (totalScore|0) > 0) {
-                switchTab('scoring');
-                pinScoringPad(false);
-            }
-        } catch(e4){}
-    }, 600);
+        } catch(e) { try { switchTab('tournament'); } catch(e2){} }
+    }
+    restorePreferredTab();
+    setTimeout(restorePreferredTab, 200);
+    setTimeout(restorePreferredTab, 600);
     // Ensure cup list paints after layout
     setTimeout(function(){ try { renderCupUI(); } catch(e){} }, 50);
     setTimeout(function(){ try { renderCupUI(); } catch(e){} }, 300);
@@ -20393,6 +20376,37 @@ body[data-theme="amazing"] .app-modal-card {
 }
 body[data-theme="amazing"] .app-modal-card * { color:inherit; }
 
+/* Responsive stats tables: prevent player names from colliding with figures. */
+#page-stats table, #page-rankings table, #page-players table, #page-reports table {
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+#page-stats, #page-rankings, #page-players, #page-reports {
+  max-width: 100%;
+  overflow-x: auto;
+}
+#page-stats th:first-child, #page-stats td:first-child,
+#page-rankings th:first-child, #page-rankings td:first-child,
+#page-players th:first-child, #page-players td:first-child,
+#page-reports th:first-child, #page-reports td:first-child {
+  min-width: 118px;
+  max-width: 190px;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-align: left;
+}
+#page-stats th:not(:first-child), #page-stats td:not(:first-child),
+#page-rankings th:not(:first-child), #page-rankings td:not(:first-child),
+#page-players th:not(:first-child), #page-players td:not(:first-child),
+#page-reports th:not(:first-child), #page-reports td:not(:first-child) {
+  min-width: 48px;
+  white-space: nowrap;
+  text-align: center;
+}
 /* Fix player name overlap with stats */
 .stats-table th, .stats-table td {
   padding: 8px 6px !important;
