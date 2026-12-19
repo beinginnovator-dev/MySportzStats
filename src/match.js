@@ -850,14 +850,6 @@ export class MatchDO {
     }
     this.live.ts = Date.now();
 
-    // Keep the latest full scorer payload in Durable Object storage. In-memory
-    // state alone is lost when Cloudflare evicts/restarts this object.
-    try {
-      await this.state.storage.put("livePayload", this.live);
-    } catch (persistError) {
-      console.error("Live payload persistence failed", this.matchId, persistError && persistError.message || persistError);
-    }
-
     if (
       (this.live.innings === 2 || this.live.score?.innings === 2) &&
       this.live.target &&
@@ -876,6 +868,14 @@ export class MatchDO {
       } else {
         this.live.chase = null;
       }
+    }
+
+    // Persist after chase/target fields have been derived, so a restored viewer
+    // receives the same complete snapshot that is broadcast to connected viewers.
+    try {
+      await this.state.storage.put("livePayload", this.live);
+    } catch (persistError) {
+      console.error("Live payload persistence failed", this.matchId, persistError && persistError.message || persistError);
     }
 
     const payload = this.publicPayload();
