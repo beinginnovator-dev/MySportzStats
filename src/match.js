@@ -850,6 +850,14 @@ export class MatchDO {
     }
     this.live.ts = Date.now();
 
+    // Keep the latest full scorer payload in Durable Object storage. In-memory
+    // state alone is lost when Cloudflare evicts/restarts this object.
+    try {
+      await this.state.storage.put("livePayload", this.live);
+    } catch (persistError) {
+      console.error("Live payload persistence failed", this.matchId, persistError && persistError.message || persistError);
+    }
+
     if (
       (this.live.innings === 2 || this.live.score?.innings === 2) &&
       this.live.target &&
@@ -973,6 +981,15 @@ export class MatchDO {
 
   async loadPersistedState() {
     try {
+      // Durable Objects can restart between a scorer publishing and a viewer opening
+      // the link. Restore the last complete scoreboard before serving HTTP/WS reads.
+      const savedLive = await this.state.storage.get("livePayload");
+      if (savedLive && typeof savedLive === "object" && !Array.isArray(savedLive)) {
+        this.live = { ...this.live, ...savedLive };
+        if (savedLive.score && typeof savedLive.score === "object") {
+          this.live.score = { ...(this.live.score || {}), ...savedLive.score };
+        }
+      }
       const raw = await this.state.storage.get("viewerLog");
       if (raw && Array.isArray(raw)) {
         this.viewerLog = new Map(raw);
