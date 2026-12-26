@@ -69,7 +69,11 @@ export class MatchDO {
       if (role === "viewer" && uid) this.touchViewer(uid, name, this.matchId, joinedAt, "");
       this.broadcastPresence();
 
-      server.send(JSON.stringify({ type: "full", data: this.publicPayload() }));
+      const initialPayload = this.publicPayload();
+      const initialHistory = this.historyPayload();
+      initialPayload.viewerHistory = initialHistory.list.slice(0, 100);
+      initialPayload.todayTotal = initialHistory.todayTotal;
+      server.send(JSON.stringify({ type: "full", data: initialPayload }));
 
       server.addEventListener("message", async (ev) => {
         try {
@@ -214,7 +218,15 @@ export class MatchDO {
           }
         }
         this.broadcastPresence();
-        return new Response(JSON.stringify({ ok: true }), { headers: cors });
+        const hist = this.historyPayload();
+        const viewers = this.collectViewers();
+        return new Response(JSON.stringify({
+          ok: true,
+          viewers,
+          count: viewers.filter((v) => v.online).length,
+          history: hist.list.slice(0, 100),
+          todayTotal: hist.todayTotal,
+        }), { headers: cors });
       } catch (_) {
         return new Response(JSON.stringify({ ok: false }), { status: 400, headers: cors });
       }
@@ -448,6 +460,7 @@ export class MatchDO {
     } else {
       const wasOffline = !rec.online;
       rec.name = name || rec.name || "Viewer";
+      rec.dayKey = day;
       rec.lastSeen = now;
       rec.online = true;
       rec.leftAt = null;
@@ -946,11 +959,14 @@ export class MatchDO {
     }
     const count = onlineIds.size;
 
-    // Keep the existing array payload for older viewer clients, while exposing
-    // the exact same count as metadata for the scorer app.
+    // Send the durable activity history as well as the live rows. The viewer tab
+    // needs both: collectViewers() is intentionally a compact online-presence list.
+    const hist = this.historyPayload();
     this.broadcast({
       type: "presence",
       data: viewers,
+      history: hist.list.slice(0, 100),
+      todayTotal: hist.todayTotal,
       count,
       viewerCount: count,
       viewersOnline: count,
@@ -960,6 +976,8 @@ export class MatchDO {
     // Scorer scoreboard listens to full match snapshots. Push a fresh snapshot
     // on join/leave/heartbeat so its LIVE count updates without waiting for a ball.
     const payload = this.publicPayload();
+    payload.viewerHistory = hist.list.slice(0, 100);
+    payload.todayTotal = hist.todayTotal;
     payload.viewerCount = count;
     payload.viewersOnline = count;
     payload.watching = count;
