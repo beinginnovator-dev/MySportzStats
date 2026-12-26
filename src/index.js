@@ -586,6 +586,13 @@ export default {
       return env.MATCH.get(env.MATCH.idFromName(matchId)).fetch(request);
     }
 
+    // Viewer presence and activity endpoints must reach the same match-scoped Durable Object.
+    // These legacy paths are implemented by MatchDO but were not forwarded by the Worker router.
+    if (["/presence", "/viewers-history", "/viewer-activity"].includes(url.pathname)) {
+      const matchId = url.searchParams.get("match") || "current";
+      return env.MATCH.get(env.MATCH.idFromName(matchId)).fetch(request);
+    }
+
     // Match API → Durable Object
     const doPaths = [
       "/api/live",
