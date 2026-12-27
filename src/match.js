@@ -659,7 +659,7 @@ export class MatchDO {
     out.matchEnded = !!L.matchEnded;
     out.micLive = !!L.micLive;
     out.micName = L.micName || "";
-    out.commentary = Array.isArray(L.commentary) ? L.commentary.slice(-30) : [];
+    out.commentary = Array.isArray(L.commentary) ? L.commentary.slice(0, 250) : [];
     out.floats = Array.isArray(L.floats) ? L.floats.slice(-10) : [];
     // Aliases
     if (out.targetScore == null && L.target != null) out.targetScore = L.target;
